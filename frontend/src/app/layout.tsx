@@ -1,0 +1,28 @@
+import './globals.css';
+import 'leaflet/dist/leaflet.css';
+import { AuthProvider } from '@/context/AuthContext';
+import Navigation from '@/components/Navigation';
+
+export const metadata = {
+  title: 'RoomSync — See exactly what\'s verified',
+  description: 'Evidence-based trust & verified room/flatmate matching for students and professionals in Delhi NCR.',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <body className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <AuthProvider>
+          <Navigation />
+          <main className="flex-1 pb-20 sm:pb-8">
+            {children}
+          </main>
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}

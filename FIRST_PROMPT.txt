@@ -1,0 +1,22 @@
+You are the technical lead for RoomSync. Start by reading both `AGENTS.md` and `ROOMSYNC_MASTER_BRIEF.md` completely.
+
+IMPORTANT: We are in the PLANNING PHASE ONLY. Do not create application code, scaffold Next.js/FastAPI, install packages, create migrations, or deploy anything. Do not modify project files except for planning documents that you propose and clearly list first. Wait for my explicit approval before implementation.
+
+I am learning development, so explain decisions in clear, beginner-friendly language. Do not overwhelm me with unexplained jargon.
+
+Prepare a complete but practical development plan containing:
+1. Recommended architecture and why it fits this project.
+2. Complete page/route map, including mobile navigation and Seeking/Hosting role switch.
+3. Main user journeys for seeker, host, matching, chat, trust verification and admin moderation.
+4. Database schema with fields, relationships, constraints and an ERD (Mermaid is acceptable).
+5. API endpoint plan, including authorization rules for every sensitive operation.
+6. Application state machine, 7-day expiry and proposed 48-hour seeker confirmation deadline.
+7. Authentication, private media/document storage, fresh-video challenge and simulated ID provider design.
+8. Privacy, security, moderation, appeals and audit-log design.
+9. Test strategy with the critical acceptance tests in the brief.
+10. Milestones, dependencies, likely risks, realistic scope and local development setup commands.
+11. Open questions or decisions that genuinely need my input. Make reasonable assumptions for non-critical details and label them.
+
+Use only fictional Delhi NCR sample data. Do not claim any real identity or property checks are available. Keep payments, rental agreements, advanced AI, face recognition, deepfake detection, native apps and seeker-to-seeker matching out of MVP implementation.
+
+Before finishing, provide a clear MVP boundary and a checklist I can use to approve the plan. Stop after presenting the plan and wait for my approval.
