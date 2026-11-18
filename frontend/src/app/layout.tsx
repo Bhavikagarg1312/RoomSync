@@ -1,5 +1,6 @@
 import './globals.css';
-import 'leaflet/dist/leaflet.css';
+import { displayFont, uiFont } from '@/app/fonts';
+
 import { AuthProvider } from '@/context/AuthContext';
 import Navigation from '@/components/Navigation';
 
@@ -14,7 +15,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${displayFont.variable} ${uiFont.variable}`}>
+
       <body className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <AuthProvider>
           <Navigation />
