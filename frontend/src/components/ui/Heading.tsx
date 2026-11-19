@@ -20,7 +20,7 @@ export type HeadingProps = {
 
 export const Heading: React.FC<HeadingProps> = ({ level, children, className }) => {
   // Determine element tag and basic styling based on level
-  const Tag = (`h${level}` as keyof JSX.IntrinsicElements) ?? 'h2';
+  const Tag = `h${level}` as keyof JSX.IntrinsicElements;
 
   const sizeClass = {
     1: 'text-4xl',

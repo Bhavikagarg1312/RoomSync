@@ -43,6 +43,7 @@ module.exports = {
         display: ['var(--font-display)'],
         sans: ['var(--font-sans)'],
       },
+      borderRadius: {
         btn: '6px',
         card: '8px',
       },
