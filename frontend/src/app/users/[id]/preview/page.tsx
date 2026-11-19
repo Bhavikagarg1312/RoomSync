@@ -21,32 +21,34 @@ export default function UserPublicPreviewPage() {
   }, [userId]);
 
   if (loading) {
-    return <div className="text-center py-20 text-xs text-slate-400">Loading public profile preview...</div>;
+    return <div className="text-center py-24 text-xs text-espresso/50 dark:text-sandstone/50">Loading public profile preview...</div>;
   }
 
   if (!data) {
-    return <div className="text-center py-20 text-xs text-rose-500">Profile preview unavailable.</div>;
+    return <div className="text-center py-24 text-xs text-[#8E2833] dark:text-[#ECA1A9]">Profile preview unavailable.</div>;
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
       {/* Banner Notice */}
-      <div className="p-3 bg-brand-50 dark:bg-brand-950 border border-brand-200 dark:border-brand-900 rounded-2xl flex items-center space-x-2 text-xs text-brand-900 dark:text-brand-300">
-        <Lock className="w-4 h-4 text-brand-600 flex-shrink-0" />
-        <span>
-          <strong>"See What Others See" Public Mode:</strong> Exact phone numbers and private identity documents are hidden. Only verified check statuses and lifestyle signals are shared.
+      <div className="p-3.5 bg-oat/70 dark:bg-[#221C18] border border-sandstone/60 dark:border-[#382F2A] rounded-card flex items-center space-x-2.5 text-xs text-espresso/80 dark:text-sandstone shadow-subtle">
+        <Lock className="w-4 h-4 text-clay flex-shrink-0" />
+        <span className="leading-relaxed">
+          <strong className="text-espresso dark:text-warmLinen font-semibold">"See What Others See" Public Mode:</strong> Exact phone numbers and private identity documents are hidden. Only verified check statuses and lifestyle signals are shared.
         </span>
       </div>
 
       {/* Profile Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+      <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
         <div className="flex items-center space-x-4">
-          <div className="w-16 h-16 rounded-2xl bg-brand-700 text-white flex items-center justify-center font-bold text-2xl shadow-md">
+          <div className="w-16 h-16 rounded-card bg-espresso text-warmLinen dark:bg-warmLinen dark:text-espresso flex items-center justify-center font-display font-bold text-2xl shadow-subtle">
             {data.full_name ? data.full_name[0] : 'U'}
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">{data.full_name}</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="font-display font-semibold text-2xl text-espresso dark:text-warmLinen tracking-tight">
+              {data.full_name}
+            </h1>
+            <p className="text-xs text-espresso/60 dark:text-sandstone/70 mt-0.5">
               {data.occupation_type === 'student' ? 'Student' : 'Working Professional'}
               {data.institution_name && ` • ${data.institution_name}`}
             </p>
@@ -54,32 +56,32 @@ export default function UserPublicPreviewPage() {
         </div>
 
         {data.bio && (
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+          <p className="text-xs text-espresso/80 dark:text-sandstone leading-relaxed bg-oat/40 dark:bg-[#1A1613] p-3.5 rounded-btn border border-sandstone/40 dark:border-[#332A24] italic">
             "{data.bio}"
           </p>
         )}
 
         {/* Lifestyle Signals */}
         <div className="pt-2">
-          <h3 className="font-bold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+          <h3 className="font-display font-semibold text-sm text-espresso dark:text-warmLinen mb-2.5 tracking-wide">
             Lifestyle Compatibility Signals
           </h3>
-          <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-              <span className="text-[10px] text-slate-400 block">Sleep Schedule</span>
-              <span className="font-semibold capitalize">{data.lifestyle?.sleep_schedule?.replace('_', ' ') || 'Flexible'}</span>
+          <div className="grid grid-cols-2 gap-2.5 text-xs text-espresso/80 dark:text-sandstone">
+            <div className="p-2.5 rounded-btn bg-oat/50 dark:bg-[#1A1613] border border-sandstone/40 dark:border-[#332A24]">
+              <span className="text-[10px] text-espresso/50 dark:text-sandstone/60 block">Sleep Schedule</span>
+              <span className="font-medium capitalize text-espresso dark:text-warmLinen">{data.lifestyle?.sleep_schedule?.replace('_', ' ') || 'Flexible'}</span>
             </div>
-            <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-              <span className="text-[10px] text-slate-400 block">Cleanliness</span>
-              <span className="font-semibold capitalize">{data.lifestyle?.cleanliness_level?.replace('_', ' ') || 'Moderate'}</span>
+            <div className="p-2.5 rounded-btn bg-oat/50 dark:bg-[#1A1613] border border-sandstone/40 dark:border-[#332A24]">
+              <span className="text-[10px] text-espresso/50 dark:text-sandstone/60 block">Cleanliness</span>
+              <span className="font-medium capitalize text-espresso dark:text-warmLinen">{data.lifestyle?.cleanliness_level?.replace('_', ' ') || 'Moderate'}</span>
             </div>
-            <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-              <span className="text-[10px] text-slate-400 block">Smoking Policy</span>
-              <span className="font-semibold capitalize">{data.lifestyle?.smoking_policy?.replace('_', ' ') || 'Non Smoker'}</span>
+            <div className="p-2.5 rounded-btn bg-oat/50 dark:bg-[#1A1613] border border-sandstone/40 dark:border-[#332A24]">
+              <span className="text-[10px] text-espresso/50 dark:text-sandstone/60 block">Smoking Policy</span>
+              <span className="font-medium capitalize text-espresso dark:text-warmLinen">{data.lifestyle?.smoking_policy?.replace('_', ' ') || 'Non Smoker'}</span>
             </div>
-            <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-              <span className="text-[10px] text-slate-400 block">Diet Preference</span>
-              <span className="font-semibold capitalize">{data.lifestyle?.food_preference?.replace('_', ' ') || 'Vegetarian'}</span>
+            <div className="p-2.5 rounded-btn bg-oat/50 dark:bg-[#1A1613] border border-sandstone/40 dark:border-[#332A24]">
+              <span className="text-[10px] text-espresso/50 dark:text-sandstone/60 block">Diet Preference</span>
+              <span className="font-medium capitalize text-espresso dark:text-warmLinen">{data.lifestyle?.food_preference?.replace('_', ' ') || 'Vegetarian'}</span>
             </div>
           </div>
         </div>

@@ -76,44 +76,50 @@ export default function VerificationCentrePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Verification Centre</h1>
-        <p className="text-xs text-slate-500">
+    <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">
+      <div className="border-b border-sandstone/50 dark:border-[#382F2A] pb-4 space-y-1">
+        <h1 className="font-display font-semibold text-3xl text-espresso dark:text-warmLinen tracking-tight">
+          Verification Centre
+        </h1>
+        <p className="text-xs text-espresso/60 dark:text-sandstone/70">
           Complete transparent checks to build your Trust Card. Every check shows date, method, and explicit limitations.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Verification Check 1: Simulated Demo ID Provider */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center space-x-2 text-brand-700 dark:text-brand-400 font-bold">
+        <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
+          <div className="flex items-center space-x-2 text-clay dark:text-[#D4A385] font-semibold">
             <UserCheck className="w-5 h-5" />
-            <h3>Simulated Identity Verification</h3>
+            <h3 className="font-display font-semibold text-lg text-espresso dark:text-warmLinen">
+              Simulated Identity Verification
+            </h3>
           </div>
 
           {/* Mandatory Demo Label */}
-          <div className="p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start space-x-2">
-            <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="p-3 bg-[#FAF4E6] dark:bg-[#2D2616]/50 border border-[#E8D4A2] dark:border-[#4A3D20] rounded-btn text-xs text-[#7A5B15] dark:text-[#E2C783] flex items-start space-x-2">
+            <AlertTriangle className="w-4 h-4 text-clay flex-shrink-0 mt-0.5" />
             <div>
-              <strong className="block">Demo verification — not a real identity check.</strong>
-              <span>For prototype demonstration only. Real government IDs are never collected.</span>
+              <strong className="block font-semibold">Demo verification — not a real identity check.</strong>
+              <span className="text-[11px] leading-relaxed">For prototype demonstration only. Real government IDs are never collected.</span>
             </div>
           </div>
 
           {demoIdSuccess ? (
-            <div className="p-4 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="p-4 rounded-btn bg-[#EBF3EA] text-[#2F5831] dark:bg-[#1E2E20] dark:text-[#A3D1A6] border border-[#BCD4BC] dark:border-[#2F4732] text-xs font-semibold flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Demo identity verification passed and added to Trust Card!</span>
             </div>
           ) : (
             <form onSubmit={handleDemoIdVerify} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Simulated Document Type</label>
+                <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">
+                  Simulated Document Type
+                </label>
                 <select
                   value={mockIdType}
                   onChange={(e) => setMockIdType(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                  className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-xs focus:outline-none focus:border-clay"
                 >
                   <option value="Aadhaar Card (Simulated)">Aadhaar Card (Simulated)</option>
                   <option value="Passport (Simulated)">Passport (Simulated)</option>
@@ -122,20 +128,22 @@ export default function VerificationCentrePage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Full Name on Document</label>
+                <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">
+                  Full Name on Document
+                </label>
                 <input
                   type="text"
                   required
                   value={fullNameOnDoc}
                   onChange={(e) => setFullNameOnDoc(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                  className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-xs focus:outline-none focus:border-clay"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={demoIdLoading}
-                className="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs transition disabled:opacity-50"
+                className="w-full py-2.5 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen font-medium text-xs transition-colors shadow-subtle disabled:opacity-50"
               >
                 {demoIdLoading ? 'Simulating OCR check...' : 'Run Demo ID Verification'}
               </button>
@@ -144,29 +152,33 @@ export default function VerificationCentrePage() {
         </div>
 
         {/* Verification Check 2: College / Company Affiliation */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center space-x-2 text-brand-700 dark:text-brand-400 font-bold">
+        <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
+          <div className="flex items-center space-x-2 text-clay dark:text-[#D4A385] font-semibold">
             <GraduationCap className="w-5 h-5" />
-            <h3>College or Company Affiliation</h3>
+            <h3 className="font-display font-semibold text-lg text-espresso dark:text-warmLinen">
+              College or Company Affiliation
+            </h3>
           </div>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-espresso/60 dark:text-sandstone/70 leading-relaxed">
             Upload your student ID card or corporate employee badge. Stored in strictly private storage for staff review.
           </p>
 
           {affiliationSuccess ? (
-            <div className="p-4 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="p-4 rounded-btn bg-[#EBF3EA] text-[#2F5831] dark:bg-[#1E2E20] dark:text-[#A3D1A6] border border-[#BCD4BC] dark:border-[#2F4732] text-xs font-semibold flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Affiliation proof submitted for staff review!</span>
             </div>
           ) : (
             <form onSubmit={handleAffiliationUpload} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Affiliation Category</label>
+                <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">
+                  Affiliation Category
+                </label>
                 <select
                   value={affiliationType}
                   onChange={(e) => setAffiliationType(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                  className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-xs focus:outline-none focus:border-clay"
                 >
                   <option value="student">Student (University / College ID)</option>
                   <option value="working_professional">Working Professional (Company Badge)</option>
@@ -174,20 +186,22 @@ export default function VerificationCentrePage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">ID Document File</label>
+                <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">
+                  ID Document File
+                </label>
                 <input
                   type="file"
                   accept="image/*,.pdf"
                   required
                   onChange={(e) => setAffiliationFile(e.target.files ? e.target.files[0] : null)}
-                  className="w-full text-xs"
+                  className="w-full text-xs text-espresso/70 dark:text-sandstone file:mr-2 file:py-1.5 file:px-3 file:rounded-btn file:border-0 file:text-xs file:font-medium file:bg-espresso file:text-warmLinen dark:file:bg-warmLinen dark:file:text-espresso hover:file:bg-clay cursor-pointer"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={affiliationLoading || !affiliationFile}
-                className="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs transition disabled:opacity-50"
+                className="w-full py-2.5 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen font-medium text-xs transition-colors shadow-subtle disabled:opacity-50"
               >
                 {affiliationLoading ? 'Uploading to Private Storage...' : 'Upload Affiliation Proof'}
               </button>
@@ -199,7 +213,9 @@ export default function VerificationCentrePage() {
       {/* Current Live Trust Card */}
       {trustData && (
         <div className="space-y-3">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Your Current Trust Card</h2>
+          <h2 className="font-display font-semibold text-2xl text-espresso dark:text-warmLinen">
+            Your Current Trust Card
+          </h2>
           <TrustCard trustData={trustData} />
         </div>
       )}
