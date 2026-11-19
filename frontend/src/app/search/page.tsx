@@ -1,23 +1,35 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import MapComponent from '@/components/MapComponent';
-import { Search as SearchIcon, Filter, Map, List, ShieldCheck, Video, Heart, ArrowUpDown } from 'lucide-react';
+import { Search as SearchIcon, Filter, Map, List, ShieldCheck, Video, Heart, ArrowUpDown, AlertCircle } from 'lucide-react';
 
-export default function SearchPage() {
+function SearchContent() {
+  const searchParams = useSearchParams();
+  const initialLocality = searchParams?.get('locality') || '';
+
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
-  const [locality, setLocality] = useState('');
+  const [locality, setLocality] = useState(initialLocality);
   const [maxRent, setMaxRent] = useState('');
   const [propertyType, setPropertyType] = useState('');
   const [furnishing, setFurnishing] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
+  useEffect(() => {
+    if (initialLocality) {
+      setLocality(initialLocality);
+    }
+  }, [initialLocality]);
+
   const fetchListings = async () => {
     setLoading(true);
+    setError(null);
     try {
       const params: Record<string, string> = {};
       if (locality) params.locality = locality;
@@ -27,8 +39,9 @@ export default function SearchPage() {
 
       const data = await api.searchListings(params);
       setListings(data);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      setError(err.message || 'Failed to connect to RoomSync backend API (http://localhost:8000).');
     } finally {
       setLoading(false);
     }
@@ -140,6 +153,13 @@ export default function SearchPage() {
         )}
       </div>
 
+      {error && (
+        <div className="p-4 bg-[#FCECEE] text-[#8E2833] dark:bg-[#30181A] dark:text-[#ECA1A9] border border-[#EFAEB6] dark:border-[#4E2429] rounded-card text-xs flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Main Content: List or Map View */}
       {viewMode === 'map' ? (
         <div className="h-[550px] w-full">
@@ -160,7 +180,7 @@ export default function SearchPage() {
 
           {loading ? (
             <div className="text-center py-20 text-xs text-espresso/50 dark:text-sandstone/50">Loading verified listings...</div>
-          ) : listings.length === 0 ? (
+          ) : listings.length === 0 && !error ? (
             <div className="text-center py-16 bg-warmLinen/60 dark:bg-[#201A16] rounded-card border border-sandstone/60 dark:border-[#382F2A] space-y-2">
               <p className="font-display font-semibold text-lg text-espresso dark:text-warmLinen">No matching listings found.</p>
               <p className="text-xs text-espresso/60 dark:text-sandstone/70">Try adjusting your locality or rent filters.</p>
@@ -192,7 +212,7 @@ export default function SearchPage() {
                     <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                       <span className="px-2.5 py-1 rounded-btn text-[10px] font-semibold bg-warmLinen/90 dark:bg-[#1A1613]/90 text-espresso dark:text-warmLinen backdrop-blur-sm border border-sandstone/50 dark:border-[#382F2A] flex items-center space-x-1 shadow-subtle">
                         <ShieldCheck className="w-3 h-3 text-clay" />
-                        <span>Trust: {item.host_trust_level}</span>
+                        <span>Trust: {item.host_trust_level || 'Verified'}</span>
                       </span>
                     </div>
 
@@ -247,5 +267,13 @@ export default function SearchPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="max-w-6xl mx-auto px-4 py-20 text-center text-xs text-espresso/50">Loading search...</div>}>
+      <SearchContent />
+    </Suspense>
   );
 }

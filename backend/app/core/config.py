@@ -2,6 +2,10 @@ import os
 from typing import List
 from pydantic_settings import BaseSettings
 
+_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../"))
+_DEFAULT_DB_FILE = os.path.join(_PROJECT_ROOT, "roomsync.db").replace("\\", "/")
+_DEFAULT_STORAGE_DIR = os.path.join(_PROJECT_ROOT, "storage")
+
 class Settings(BaseSettings):
     PROJECT_NAME: str = "RoomSync"
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
@@ -12,12 +16,12 @@ class Settings(BaseSettings):
     # Production Safeguard for Mock OTP
     ALLOW_MOCK_OTP: bool = True  # Will be forcefully overridden to False if ENVIRONMENT == "production"
     
-    # Database
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./roomsync.db")
+    # Database (Anchored to project root to avoid split databases when run from subdirectories)
+    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{_DEFAULT_DB_FILE}")
     
     # Storage Configuration
     STORAGE_BACKEND: str = os.getenv("STORAGE_BACKEND", "local")  # "local" or "s3"
-    STORAGE_LOCAL_DIR: str = os.getenv("STORAGE_LOCAL_DIR", os.path.abspath("./storage"))
+    STORAGE_LOCAL_DIR: str = os.getenv("STORAGE_LOCAL_DIR", _DEFAULT_STORAGE_DIR)
     S3_BUCKET_PUBLIC: str = os.getenv("S3_BUCKET_PUBLIC", "roomsync-public")
     S3_BUCKET_PRIVATE: str = os.getenv("S3_BUCKET_PRIVATE", "roomsync-private")
     S3_ENDPOINT_URL: str = os.getenv("S3_ENDPOINT_URL", "http://localhost:9000")
