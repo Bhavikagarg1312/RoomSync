@@ -28,19 +28,25 @@ class AuthService:
                 detail="Please provide a valid phone number with country code (e.g. +919876543210)"
             )
 
-        # Check production guard
-        if not settings.ALLOW_MOCK_OTP and settings.ENVIRONMENT.lower() == "production":
-            # Real SMS Provider Integration hook (e.g. Firebase / Fast2SMS)
-            # For this MVP in production, real SMS integration would be activated
+        # Demo‑mode guard: allow mock OTP **only** when ENVIRONMENT == "demo"
+        if settings.ENVIRONMENT.lower() == "production":
+            # In production mock OTP is never allowed
             raise HTTPException(
-                status_code=status.HTTP_501_NOT_IMPLEMENTED,
-                detail="Real SMS gateway must be configured in production environment."
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Mock OTP is disabled in production. Configure a real SMS provider."
+            )
+        if settings.ENVIRONMENT.lower() != "demo" or not settings.ALLOW_MOCK_OTP:
+            # Any non‑demo environment (e.g., development) should not expose the mock OTP publicly.
+            # We keep the existing dev behaviour (mock OTP) only when explicitly in demo mode.
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="OTP request is unavailable. Set ENVIRONMENT=demo and ALLOW_MOCK_OTP=true for demo mode."
             )
 
         # Dev Mock OTP
         _otp_store[clean_phone] = "123456"
         _otp_attempts[clean_phone] = 0
-        return True, "OTP sent successfully. In development, use code 123456.", True
+        return True, "Demo verification — mock OTP 123456 sent successfully.", True
 
     @staticmethod
     async def verify_otp(phone: str, code: str, db: AsyncSession) -> Tuple[User, str, bool]:

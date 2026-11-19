@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List, Dict
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, WebSocket, WebSocketDisconnect
 from sqlalchemy import select, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,7 @@ from app.models.user import User
 from app.services.moderation_service import ModerationService
 
 router = APIRouter(prefix="/conversations", tags=["Match-Only Private Chat"])
+ws_router = APIRouter(tags=["Chat WebSockets"])
 
 # Active WebSocket connections dictionary: {conversation_id: [WebSocket, ...]}
 active_connections: Dict[str, List[WebSocket]] = {}
@@ -255,6 +257,7 @@ async def share_phone_number(
     }
 
 @router.websocket("/ws/{id}")
+@ws_router.websocket("/ws/{id}")
 async def websocket_chat_endpoint(websocket: WebSocket, id: str):
     """Real-time WebSocket chat connection for a confirmed conversation."""
     await websocket.accept()
@@ -269,22 +272,54 @@ async def websocket_chat_endpoint(websocket: WebSocket, id: str):
             token = data.get("token")
             content = data.get("content", "").strip()
 
-            if not content:
-                continue
-
-            # Verify token and insert message
+            # Verify token and authorization on every payload
             from app.core.security import decode_access_token
             payload = decode_access_token(token)
-            if not payload:
+            if not payload or "sub" not in payload:
                 await websocket.send_json({"error": "Unauthorized token."})
-                continue
+                await websocket.close()
+                return
 
-            sender_id = payload.get("sub")
+            try:
+                sender_id = UUID(str(payload.get("sub")))
+            except (ValueError, TypeError):
+                await websocket.send_json({"error": "Invalid token subject."})
+                await websocket.close()
+                return
+            sender_id_str = str(sender_id)
+
+            # Verify conversation, participant, active status, and block before storing message
+            async with AsyncSessionLocal() as verify_session:
+                stmt = select(Conversation).where(Conversation.id == id)
+                res = await verify_session.execute(stmt)
+                conv = res.scalars().first()
+                if not conv:
+                    await websocket.send_json({"error": "Conversation not found."})
+                    await websocket.close()
+                    return
+                if sender_id_str not in [str(conv.participant_one_id), str(conv.participant_two_id)]:
+                    await websocket.send_json({"error": "Access denied."})
+                    await websocket.close()
+                    return
+                if not conv.is_active:
+                    await websocket.send_json({"error": "Conversation closed."})
+                    await websocket.close()
+                    return
+                other_user_id = str(conv.participant_two_id) if str(conv.participant_one_id) == sender_id_str else str(conv.participant_one_id)
+                if await ModerationService.is_blocked(sender_id_str, other_user_id, verify_session):
+                    await websocket.send_json({"error": "Blocked communication."})
+                    await websocket.close()
+                    return
+
+            # If it's the initial auth handshake packet without content, acknowledge and wait
+            if not content:
+                await websocket.send_json({"status": "authenticated"})
+                continue
 
             async with AsyncSessionLocal() as session:
                 msg = Message(
                     conversation_id=id,
-                    sender_id=sender_id,
+                    sender_id=sender_id_str,
                     content=content,
                     message_type="text",
                     created_at=datetime.utcnow()
@@ -310,5 +345,9 @@ async def websocket_chat_endpoint(websocket: WebSocket, id: str):
                         pass
 
     except WebSocketDisconnect:
+        pass
+    finally:
         if id in active_connections and websocket in active_connections[id]:
             active_connections[id].remove(websocket)
+            if not active_connections[id]:
+                active_connections.pop(id, None)

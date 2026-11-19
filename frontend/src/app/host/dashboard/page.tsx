@@ -35,7 +35,7 @@ export default function HostDashboardPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Banner */}
-      <div className="bg-gradient-to-r from-brand-800 to-teal-900 text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
+      <div className="bg-warmLinen text-espresso text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-brand-200">Host Operations • Delhi NCR</span>
         <h1 className="text-2xl sm:text-3xl font-extrabold">Host Management Portal</h1>
         <p className="text-xs sm:text-sm text-brand-100 max-w-xl">
@@ -56,7 +56,7 @@ export default function HostDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
           href="/host/listings"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-2 hover:border-brand-500 transition"
+          className="bg-warmLinen dark:bg-[#1A1613] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-2 hover:border-brand-500 transition"
         >
           <Home className="w-6 h-6 text-brand-700" />
           <span className="text-xs font-semibold text-slate-500 block">Active Listings</span>
@@ -65,7 +65,7 @@ export default function HostDashboardPage() {
 
         <Link
           href="/host/applicants"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-2 hover:border-brand-500 transition"
+          className="bg-warmLinen dark:bg-[#1A1613] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-2 hover:border-brand-500 transition"
         >
           <Users className="w-6 h-6 text-amber-600" />
           <span className="text-xs font-semibold text-slate-500 block">Pending Applicants</span>
@@ -74,7 +74,7 @@ export default function HostDashboardPage() {
 
         <Link
           href="/verification"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-2 hover:border-brand-500 transition"
+          className="bg-warmLinen dark:bg-[#1A1613] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-2 hover:border-brand-500 transition"
         >
           <ShieldCheck className="w-6 h-6 text-emerald-600" />
           <span className="text-xs font-semibold text-slate-500 block">Trust Level</span>
@@ -83,7 +83,7 @@ export default function HostDashboardPage() {
       </div>
 
       {/* Quick Checklist */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+      <div className="bg-warmLinen dark:bg-[#1A1613] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
         <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Host Trust & Quality Checklist</h2>
         <div className="space-y-3 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center space-x-2">

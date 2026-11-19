@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import { Search, FileText, Heart, MessageSquare, ArrowRight, ShieldCheck, MapPin } from 'lucide-react';
+import { Search, FileText, MessageSquare, ArrowRight, ShieldCheck, MapPin } from 'lucide-react';
 
 export default function SeekerDashboardPage() {
   const { user } = useAuth();
@@ -33,7 +33,7 @@ export default function SeekerDashboardPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-brand-700 to-teal-800 text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
+      <div className="bg-gradient-to-r from-warmLinen to-clay text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-brand-200">Seeker Hub • Delhi NCR</span>
         <h1 className="text-2xl sm:text-3xl font-extrabold">
           Welcome back, {user?.profile?.full_name ? user.profile.full_name.split(' ')[0] : 'Member'}!
@@ -57,7 +57,7 @@ export default function SeekerDashboardPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Link
           href="/search"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
+          className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone dark:border-sandstone/80 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
         >
           <Search className="w-6 h-6 text-brand-600 mx-auto" />
           <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">Explore Rooms</span>
@@ -66,7 +66,7 @@ export default function SeekerDashboardPage() {
 
         <Link
           href="/seeker/applications"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
+          className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone dark:border-sandstone/80 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
         >
           <FileText className="w-6 h-6 text-brand-600 mx-auto" />
           <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">Applications</span>
@@ -75,7 +75,7 @@ export default function SeekerDashboardPage() {
 
         <Link
           href="/messages"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
+          className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone dark:border-sandstone/80 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
         >
           <MessageSquare className="w-6 h-6 text-brand-600 mx-auto" />
           <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">Match Chat</span>
@@ -84,7 +84,7 @@ export default function SeekerDashboardPage() {
 
         <Link
           href="/verification"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
+          className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone dark:border-sandstone/80 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition text-center space-y-2"
         >
           <ShieldCheck className="w-6 h-6 text-emerald-600 mx-auto" />
           <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">Trust Card</span>
@@ -95,7 +95,7 @@ export default function SeekerDashboardPage() {
       {/* Featured Verified Listings */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Featured Verified Listings</h2>
+          <h2 className="text-lg font-bold text-espresso dark:text-slate-100">Featured Verified Listings</h2>
           <Link href="/search" className="text-xs font-semibold text-brand-700 dark:text-brand-400 hover:underline">
             View All &rarr;
           </Link>
@@ -106,20 +106,20 @@ export default function SeekerDashboardPage() {
             <Link
               key={item.id}
               href={`/listings/${item.id}`}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:border-brand-500 transition flex flex-col justify-between"
+              className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone dark:border-sandstone/80 rounded-2xl overflow-hidden shadow-sm hover:border-brand-500 transition flex flex-col justify-between"
             >
               <div className="p-4 space-y-2">
                 <span className="text-[10px] font-bold text-brand-700 dark:text-brand-400 uppercase tracking-wider">
                   {item.locality} • {item.property_type.toUpperCase()}
                 </span>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-1">{item.title}</h3>
+                <h3 className="font-bold text-sm text-espresso dark:text-slate-100 line-clamp-1">{item.title}</h3>
                 <p className="text-xs text-slate-500 line-clamp-2">{item.description}</p>
               </div>
 
               <div className="p-4 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-slate-400">Rent / person</span>
-                  <div className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+                  <div className="text-base font-extrabold text-espresso dark:text-slate-100">
                     ₹{item.rent_per_person.toLocaleString()}
                   </div>
                 </div>

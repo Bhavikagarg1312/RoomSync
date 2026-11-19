@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days for dev convenience
     
     # Production Safeguard for Mock OTP
-    ALLOW_MOCK_OTP: bool = True  # Will be forcefully overridden to False if ENVIRONMENT == "production"
+    ALLOW_MOCK_OTP: bool = False  # Enabled only in demo environment
     
     # Database (Anchored to project root to avoid split databases when run from subdirectories)
     DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{_DEFAULT_DB_FILE}")
@@ -39,7 +39,7 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://localhost:8000",
         "http://127.0.0.1:3000",
-        "http://127.0.0.1:8000",
+        "https://roomsync-frontend.vercel.app",
     ]
     
     # Delhi NCR Localities
@@ -60,7 +60,10 @@ class Settings(BaseSettings):
     ]
 
     def model_post_init(self, __context):
-        # Strict Production Guard: Hard-disable Mock OTP in production
+        # Production secret key guard: prevent using development placeholder in production
+        if self.ENVIRONMENT.lower() == "production" and self.SECRET_KEY == "roomsync-development-secret-key-change-in-production-2026":
+            raise ValueError("SECRET_KEY must be set to a strong random value in production")
+        # Ensure mock OTP is disabled in production (even if env var was true)
         if self.ENVIRONMENT.lower() == "production":
             self.ALLOW_MOCK_OTP = False
 

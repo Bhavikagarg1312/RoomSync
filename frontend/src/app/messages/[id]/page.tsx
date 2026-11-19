@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { openAuthWebSocket } from '@/lib/authenticatedSocket';
 import { useAuth } from '@/context/AuthContext';
 import {
   ShieldAlert,
@@ -42,9 +43,7 @@ export default function ConversationChatPage() {
     fetchMessages();
 
     // Establish WebSocket connection for real-time messaging
-    const token = localStorage.getItem('roomsync_token');
-    const wsUrl = `ws://localhost:8000/api/v1/conversations/ws/${id}`;
-    const ws = new WebSocket(wsUrl);
+    const ws = openAuthWebSocket(id);
 
     ws.onmessage = (event) => {
       try {

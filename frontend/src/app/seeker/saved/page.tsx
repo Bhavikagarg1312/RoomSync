@@ -30,7 +30,7 @@ export default function SavedListingsPage() {
       {loading ? (
         <div className="text-center py-12 text-sm text-slate-400">Loading saved rooms...</div>
       ) : saved.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="text-center py-12 bg-warmLinen dark:bg-[#1A1613] rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
           <Heart className="w-10 h-10 text-slate-300 mx-auto" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No rooms saved yet.</p>
           <Link
@@ -47,7 +47,7 @@ export default function SavedListingsPage() {
             <Link
               key={item.id}
               href={`/listings/${item.id}`}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition flex items-center justify-between"
+              className="bg-warmLinen dark:bg-[#1A1613] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition flex items-center justify-between"
             >
               <div>
                 <span className="text-[10px] font-bold text-brand-700 uppercase">{item.locality}</span>

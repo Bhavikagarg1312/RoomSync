@@ -45,7 +45,7 @@ export default function MessagesListPage() {
             <Link
               key={c.id}
               href={`/messages/${c.id}`}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition flex items-center justify-between group"
+              className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone/80 rounded-2xl p-4 shadow-sm hover:border-brand-500 transition flex items-center justify-between group"
             >
               <div className="flex items-center space-x-3.5">
                 <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300 flex items-center justify-center font-bold text-base">

@@ -58,7 +58,7 @@ export default function HostApplicantsPage() {
           {applications.map((app) => (
             <div
               key={app.id}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4"
+              className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone/80 rounded-3xl p-5 shadow-sm space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center space-x-3">
