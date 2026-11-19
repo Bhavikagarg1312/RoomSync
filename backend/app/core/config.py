@@ -8,13 +8,18 @@ _DEFAULT_STORAGE_DIR = os.path.join(_PROJECT_ROOT, "storage")
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "RoomSync"
-    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "demo")
     API_V1_STR: str = "/api/v1"
     SECRET_KEY: str = os.getenv("SECRET_KEY", "roomsync-development-secret-key-change-in-production-2026")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days for dev convenience
     
     # Production Safeguard for Mock OTP
-    ALLOW_MOCK_OTP: bool = False  # Enabled only in demo environment
+    # For local development defaults to True in demo mode; strictly disabled in production
+    ALLOW_MOCK_OTP: bool = (
+        os.getenv("ALLOW_MOCK_OTP", "true").lower() in ("true", "1", "yes")
+        if os.getenv("ENVIRONMENT", "demo").lower() != "production"
+        else False
+    )
     
     # Database (Anchored to project root to avoid split databases when run from subdirectories)
     DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{_DEFAULT_DB_FILE}")
