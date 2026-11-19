@@ -48,7 +48,6 @@ export default function CreateListingPage() {
 
   const handleNext = async () => {
     if (step === 3) {
-      // Create listing in backend
       setLoading(true);
       try {
         const res = await api.createListing(formData);
@@ -72,7 +71,6 @@ export default function CreateListingPage() {
       setChallengeCode(res.challenge_code);
       setChallengeId(res.challenge_id);
 
-      // Start 15-minute countdown timer
       let seconds = 15 * 60;
       const interval = setInterval(() => {
         seconds -= 1;
@@ -112,12 +110,12 @@ export default function CreateListingPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
       {/* Step Indicator */}
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex items-center justify-between border-b border-sandstone/50 dark:border-[#382F2A] pb-4">
         <div>
-          <span className="text-xs font-semibold text-brand-700 dark:text-brand-400">Step {step} of 4</span>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+          <span className="text-xs font-semibold text-clay dark:text-[#D4A385]">Step {step} of 4</span>
+          <h1 className="font-display font-semibold text-2xl sm:text-3xl text-espresso dark:text-warmLinen tracking-tight mt-0.5">
             {step === 1 && 'Basic Space & Room Details'}
             {step === 2 && 'Transparent Financial Terms'}
             {step === 3 && 'Amenities & Private Address'}
@@ -128,26 +126,26 @@ export default function CreateListingPage() {
 
       {/* Step 1: Basics */}
       {step === 1 && (
-        <div className="space-y-4">
+        <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Listing Title</label>
+            <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Listing Title</label>
             <input
               type="text"
               required
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="e.g. Sunny 2BHK in Saket — Private Room for Flatmate"
-              className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+              className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm focus:outline-none focus:border-clay"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Locality</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Locality</label>
               <select
                 value={formData.locality}
                 onChange={(e) => setFormData({ ...formData, locality: e.target.value })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               >
                 <option value="Saket">Saket</option>
                 <option value="Hauz Khas">Hauz Khas</option>
@@ -160,11 +158,11 @@ export default function CreateListingPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Property Type</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Property Type</label>
               <select
                 value={formData.property_type}
                 onChange={(e) => setFormData({ ...formData, property_type: e.target.value })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               >
                 <option value="1bhk">1 BHK</option>
                 <option value="2bhk">2 BHK</option>
@@ -176,11 +174,11 @@ export default function CreateListingPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Room Type</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Room Type</label>
               <select
                 value={formData.room_type}
                 onChange={(e) => setFormData({ ...formData, room_type: e.target.value })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               >
                 <option value="private_room">Private Room</option>
                 <option value="shared_room">Shared Room</option>
@@ -189,11 +187,11 @@ export default function CreateListingPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Your Relationship</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Your Relationship</label>
               <select
                 value={formData.host_relationship}
                 onChange={(e) => setFormData({ ...formData, host_relationship: e.target.value })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               >
                 <option value="existing_tenant">Existing Tenant Seeking Flatmate</option>
                 <option value="owner">Direct Property Owner</option>
@@ -203,13 +201,13 @@ export default function CreateListingPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description</label>
+            <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Description</label>
             <textarea
               rows={3}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the atmosphere, lifestyle expectations, current occupants..."
-              className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+              className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm leading-relaxed"
             />
           </div>
         </div>
@@ -217,51 +215,51 @@ export default function CreateListingPage() {
 
       {/* Step 2: Financials */}
       {step === 2 && (
-        <div className="space-y-4">
-          <div className="p-3 bg-brand-50 dark:bg-brand-950 border border-brand-200 dark:border-brand-900 rounded-xl text-xs text-brand-900 dark:text-brand-300">
+        <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
+          <div className="p-3 bg-oat/70 dark:bg-[#25201C] border border-sandstone/60 dark:border-[#382F2A] rounded-btn text-xs text-espresso/80 dark:text-sandstone">
             💡 <strong>Transparent Pricing:</strong> Always distinguish total flat rent from per-person rent so seekers know their exact monthly commitment.
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Rent Per Person (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Rent Per Person (₹)</label>
               <input
                 type="number"
                 value={formData.rent_per_person}
                 onChange={(e) => setFormData({ ...formData, rent_per_person: Number(e.target.value) })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm font-semibold"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Total Flat Rent (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Total Flat Rent (₹)</label>
               <input
                 type="number"
                 value={formData.total_rent}
                 onChange={(e) => setFormData({ ...formData, total_rent: Number(e.target.value) })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Security Deposit (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Security Deposit (₹)</label>
               <input
                 type="number"
                 value={formData.security_deposit}
                 onChange={(e) => setFormData({ ...formData, security_deposit: Number(e.target.value) })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Monthly Maintenance (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Monthly Maintenance (₹)</label>
               <input
                 type="number"
                 value={formData.maintenance_charges}
                 onChange={(e) => setFormData({ ...formData, maintenance_charges: Number(e.target.value) })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               />
             </div>
           </div>
@@ -270,30 +268,30 @@ export default function CreateListingPage() {
 
       {/* Step 3: Address & Privacy */}
       {step === 3 && (
-        <div className="space-y-4">
-          <div className="p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-900 rounded-xl text-xs text-amber-900 dark:text-amber-300">
+        <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
+          <div className="p-3 bg-[#FAF4E6] dark:bg-[#2D2616]/40 border border-[#E8D4A2] dark:border-[#4A3D20] rounded-btn text-xs text-[#7A5B15] dark:text-[#E2C783]">
             🔒 <strong>Address Privacy Guarantee:</strong> The exact address will NOT be visible on public searches. Only confirmed matched seekers receive it when you voluntarily share it.
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Exact Private Address</label>
+            <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Exact Private Address</label>
             <textarea
               rows={2}
               required
               value={formData.exact_address}
               onChange={(e) => setFormData({ ...formData, exact_address: e.target.value })}
               placeholder="e.g. J-Block, House 42, 2nd Floor, Saket, New Delhi 110017"
-              className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+              className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm leading-relaxed"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Furnishing Status</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Furnishing Status</label>
               <select
                 value={formData.furnishing_status}
                 onChange={(e) => setFormData({ ...formData, furnishing_status: e.target.value })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               >
                 <option value="fully_furnished">Fully Furnished</option>
                 <option value="semi_furnished">Semi Furnished</option>
@@ -302,12 +300,12 @@ export default function CreateListingPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Available From</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Available From</label>
               <input
                 type="date"
                 value={formData.available_from}
                 onChange={(e) => setFormData({ ...formData, available_from: e.target.value })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               />
             </div>
           </div>
@@ -317,12 +315,12 @@ export default function CreateListingPage() {
       {/* Step 4: Fresh Video Challenge */}
       {step === 4 && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm">
-            <div className="flex items-center space-x-2 text-brand-700 dark:text-brand-400 font-bold">
+          <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 space-y-4 shadow-subtle">
+            <div className="flex items-center space-x-2 text-clay dark:text-[#D4A385] font-semibold">
               <Video className="w-5 h-5" />
-              <h3>Fresh Video Walkthrough Challenge</h3>
+              <h3 className="font-display font-semibold text-xl text-espresso dark:text-warmLinen">Fresh Video Walkthrough Challenge</h3>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-espresso/70 dark:text-sandstone/80 leading-relaxed">
               To prove that you currently have physical access to the space and that photos are recent, record a 10-second continuous walkthrough video holding or speaking a single-use random server code.
             </p>
 
@@ -331,28 +329,28 @@ export default function CreateListingPage() {
                 type="button"
                 onClick={startFreshVideoChallenge}
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs uppercase tracking-wider transition"
+                className="w-full py-3 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen font-medium text-xs uppercase tracking-wider transition shadow-subtle"
               >
                 Generate Single-Use Challenge Code
               </button>
             ) : (
               <div className="space-y-4">
-                <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center space-y-2">
-                  <span className="text-xs font-medium text-slate-500">Your Unique Challenge Code:</span>
-                  <div className="text-3xl font-mono font-black text-brand-700 dark:text-brand-400 tracking-widest">
+                <div className="p-5 bg-oat/50 dark:bg-[#1A1613] rounded-card border border-sandstone/50 dark:border-[#382F2A] text-center space-y-2">
+                  <span className="text-xs font-medium text-espresso/60 dark:text-sandstone/70">Your Unique Challenge Code:</span>
+                  <div className="text-4xl font-mono font-bold text-clay dark:text-[#D4A385] tracking-widest py-1">
                     {challengeCode}
                   </div>
-                  <div className="flex items-center justify-center space-x-1.5 text-xs text-amber-600 font-semibold">
+                  <div className="flex items-center justify-center space-x-1.5 text-xs text-[#7A5B15] dark:text-[#E2C783] font-semibold">
                     <Clock className="w-3.5 h-3.5" />
                     <span>Expires in: {formatTimer(timeLeft)}</span>
                   </div>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-espresso/50 dark:text-sandstone/60">
                     Hold a paper showing this code or clearly speak this code while recording.
                   </p>
                 </div>
 
                 {videoSubmitted ? (
-                  <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 text-emerald-800 dark:text-emerald-300 text-xs text-center font-semibold">
+                  <div className="p-4 rounded-btn bg-[#EBF3EA] dark:bg-[#1E2E20] border border-[#BCD4BC] dark:border-[#2F4732] text-[#2F5831] dark:text-[#A3D1A6] text-xs text-center font-semibold">
                     ✅ Fresh video submitted! Staff will review it against code {challengeCode}. Your listing is now active.
                   </div>
                 ) : (
@@ -362,12 +360,12 @@ export default function CreateListingPage() {
                       accept="video/*"
                       required
                       onChange={(e) => setVideoFile(e.target.files ? e.target.files[0] : null)}
-                      className="w-full text-xs"
+                      className="w-full text-xs text-espresso/70 dark:text-sandstone file:mr-2 file:py-1.5 file:px-3 file:rounded-btn file:border-0 file:text-xs file:font-medium file:bg-espresso file:text-warmLinen hover:file:bg-clay cursor-pointer"
                     />
                     <button
                       type="submit"
                       disabled={loading || !videoFile}
-                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition disabled:opacity-50"
+                      className="w-full py-2.5 rounded-btn bg-espresso hover:bg-clay text-warmLinen font-medium text-xs transition shadow-subtle disabled:opacity-50"
                     >
                       {loading ? 'Uploading...' : 'Submit Challenge Video'}
                     </button>
@@ -375,7 +373,7 @@ export default function CreateListingPage() {
                 )}
 
                 {/* Mandatory Disclaimer */}
-                <div className="p-3 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl text-[11px] text-amber-900 dark:text-amber-300">
+                <div className="p-3 bg-[#FAF4E6] dark:bg-[#2D2616]/40 border border-[#E8D4A2] dark:border-[#4A3D20] rounded-btn text-[11px] text-[#7A5B15] dark:text-[#E2C783] leading-relaxed">
                   ⚠️ <strong>Transparency Disclaimer:</strong> Proves recency of physical access only; does not prove property ownership, rental authority, or absence of digital alterations.
                 </div>
               </div>
@@ -385,7 +383,7 @@ export default function CreateListingPage() {
           <div className="flex justify-end">
             <button
               onClick={() => router.push(`/listings/${createdListingId}`)}
-              className="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs shadow-sm transition"
+              className="px-6 py-2.5 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso font-medium text-xs shadow-subtle transition"
             >
               Finish & View Listing &rarr;
             </button>
@@ -395,12 +393,12 @@ export default function CreateListingPage() {
 
       {/* Navigation Buttons for Steps 1-3 */}
       {step < 4 && (
-        <div className="flex justify-between pt-4">
+        <div className="flex justify-between pt-2">
           {step > 1 && (
             <button
               type="button"
               onClick={() => setStep(step - 1)}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center space-x-1"
+              className="px-4 py-2 rounded-btn text-xs font-semibold text-espresso/70 dark:text-sandstone hover:bg-oat flex items-center space-x-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
@@ -410,7 +408,7 @@ export default function CreateListingPage() {
             type="button"
             onClick={handleNext}
             disabled={loading}
-            className="ml-auto px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1.5"
+            className="ml-auto px-6 py-2.5 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen font-medium text-xs shadow-subtle transition flex items-center space-x-1.5"
           >
             <span>{step === 3 ? (loading ? 'Creating...' : 'Create & Proceed to Video') : 'Next'}</span>
             <ArrowRight className="w-3.5 h-3.5" />

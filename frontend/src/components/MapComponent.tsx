@@ -56,19 +56,19 @@ export default function MapComponent({ center, zoom = 13, listings = [] }: MapPr
       listings.forEach((item) => {
         if (item.approx_latitude && item.approx_longitude) {
           const circle = L.circle([item.approx_latitude, item.approx_longitude], {
-            color: '#0f766e',
-            fillColor: '#14b8a6',
-            fillOpacity: 0.25,
+            color: '#A66F52',
+            fillColor: '#D9C8B3',
+            fillOpacity: 0.35,
             radius: item.approx_radius_meters || 500,
             weight: 2
           }).addTo(map);
 
           circle.bindPopup(`
-            <div style="font-family: inherit; font-size: 13px;">
-              <strong style="color: #0f766e;">${item.locality}</strong><br/>
+            <div style="font-family: inherit; font-size: 13px; color: #302820; padding: 2px;">
+              <strong style="color: #A66F52; font-size: 14px;">${item.locality}</strong><br/>
               <span style="font-weight: 600;">₹${item.rent_per_person.toLocaleString()}/mo</span><br/>
-              <span style="font-size: 11px; color: #64748b;">(Approx 500m area)</span><br/>
-              <a href="/listings/${item.id}" style="display: inline-block; margin-top: 6px; color: #0d9488; font-weight: bold; text-decoration: underline;">View Details & Trust Card &rarr;</a>
+              <span style="font-size: 11px; color: #7D8065;">(Approx 500m privacy area)</span><br/>
+              <a href="/listings/${item.id}" style="display: inline-block; margin-top: 6px; color: #302820; font-weight: bold; text-decoration: underline;">View Details & Trust Card &rarr;</a>
             </div>
           `);
         }
@@ -84,9 +84,9 @@ export default function MapComponent({ center, zoom = 13, listings = [] }: MapPr
   }, [center, zoom, listings]);
 
   return (
-    <div className="w-full h-full relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-inner">
+    <div className="w-full h-full relative rounded-card overflow-hidden border border-sandstone/60 dark:border-[#382F2A] shadow-subtle">
       <div ref={mapContainerRef} className="w-full h-full min-h-[350px]" />
-      <div className="absolute top-3 right-3 z-[400] bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm text-[11px] font-medium text-slate-600 dark:text-slate-300">
+      <div className="absolute top-3 right-3 z-[400] bg-warmLinen/95 dark:bg-[#1A1613]/95 backdrop-blur-sm px-3 py-1.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] shadow-subtle text-[11px] font-medium text-espresso/80 dark:text-sandstone">
         🛡️ Anti-Triangulation 500m Grid
       </div>
     </div>

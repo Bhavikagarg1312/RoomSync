@@ -96,35 +96,35 @@ export default function ListingDetailPage() {
   };
 
   if (loading) {
-    return <div className="text-center py-20 text-sm text-slate-400">Loading verified listing...</div>;
+    return <div className="text-center py-24 text-xs text-espresso/50 dark:text-sandstone/50">Loading verified listing...</div>;
   }
 
   if (error || !listing) {
     return (
-      <div className="max-w-md mx-auto py-20 text-center space-y-3">
-        <p className="font-bold text-rose-600">Error loading listing</p>
-        <p className="text-xs text-slate-500">{error || 'Listing not found.'}</p>
+      <div className="max-w-md mx-auto py-24 text-center space-y-3">
+        <p className="font-display font-semibold text-lg text-[#8E2833] dark:text-[#ECA1A9]">Error loading listing</p>
+        <p className="text-xs text-espresso/60 dark:text-sandstone/70">{error || 'Listing not found.'}</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
       {/* Title & Location Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2 text-xs font-semibold text-brand-700 dark:text-brand-400 uppercase tracking-wider mb-1">
+          <div className="flex items-center space-x-2 text-xs font-semibold text-clay dark:text-[#D4A385] uppercase tracking-wider mb-1">
             <span>{listing.property_type.toUpperCase()}</span>
             <span>•</span>
             <span>{listing.room_type.replace('_', ' ')}</span>
             <span>•</span>
             <span>{listing.furnishing_status.replace('_', ' ')}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
+          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-espresso dark:text-warmLinen tracking-tight">
             {listing.title}
           </h1>
-          <p className="text-xs text-slate-500 mt-1 flex items-center space-x-1">
-            <MapPin className="w-3.5 h-3.5 text-brand-600" />
+          <p className="text-xs text-espresso/60 dark:text-sandstone/70 mt-1 flex items-center space-x-1.5">
+            <MapPin className="w-3.5 h-3.5 text-clay" />
             <span>Approx. 500m radius in {listing.locality}, {listing.city}</span>
           </p>
         </div>
@@ -132,14 +132,14 @@ export default function ListingDetailPage() {
         <div className="flex items-center space-x-3">
           <button
             onClick={() => setShowReportModal(true)}
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-rose-600 transition"
+            className="p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] text-espresso/60 dark:text-sandstone/60 hover:text-[#8E2833] transition"
             title="Report this listing"
           >
             <Flag className="w-4 h-4" />
           </button>
           <button
             onClick={() => setShowApplyModal(true)}
-            className="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-sm transition flex items-center space-x-2"
+            className="px-6 py-2.5 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen font-medium text-xs sm:text-sm shadow-subtle transition flex items-center space-x-2"
           >
             <Send className="w-4 h-4" />
             <span>Apply to Host</span>
@@ -151,7 +151,7 @@ export default function ListingDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           {/* Photos / Walkthrough Media Box */}
-          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-900 aspect-video relative flex items-center justify-center">
+          <div className="rounded-card border border-sandstone/60 dark:border-[#382F2A] overflow-hidden bg-oat/50 dark:bg-[#1A1613] aspect-video relative flex items-center justify-center shadow-subtle">
             {listing.media && listing.media.length > 0 ? (
               <img
                 src={listing.media[0].url}
@@ -159,14 +159,14 @@ export default function ListingDetailPage() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="text-slate-400 text-xs flex flex-col items-center space-y-2">
-                <ShieldCheck className="w-10 h-10 text-brand-600 opacity-60" />
+              <div className="text-espresso/40 dark:text-sandstone/40 text-xs flex flex-col items-center space-y-2">
+                <ShieldCheck className="w-10 h-10 text-clay opacity-60" />
                 <span>RoomSync Verified Visual Space</span>
               </div>
             )}
 
             {listing.fresh_video_verified && (
-              <div className="absolute top-4 left-4 bg-emerald-600/90 text-white px-3 py-1.5 rounded-xl text-xs font-semibold backdrop-blur-sm flex items-center space-x-1.5 shadow-md">
+              <div className="absolute top-4 left-4 bg-[#2F5831]/90 text-white px-3 py-1.5 rounded-btn text-xs font-semibold backdrop-blur-sm flex items-center space-x-1.5 shadow-subtle">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Fresh Walkthrough Video Verified</span>
               </div>
@@ -174,55 +174,55 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Description */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">About this Space</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+          <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 space-y-3 shadow-subtle">
+            <h2 className="font-display font-semibold text-xl text-espresso dark:text-warmLinen">About this Space</h2>
+            <p className="text-sm text-espresso/80 dark:text-sandstone leading-relaxed whitespace-pre-line">
               {listing.description}
             </p>
           </div>
 
           {/* Amenities & House Rules */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-sm">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">Included Amenities</h3>
-              <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-2">
+            <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 space-y-3 shadow-subtle">
+              <h3 className="font-display font-semibold text-base text-espresso dark:text-warmLinen">Included Amenities</h3>
+              <ul className="text-xs text-espresso/70 dark:text-sandstone/80 space-y-2">
                 {listing.amenities?.map((a: string, idx: number) => (
                   <li key={idx} className="flex items-center space-x-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-brand-600" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-clay" />
                     <span>{a}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-sm">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">House Rules & Terms</h3>
-              <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-2">
+            <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 space-y-3 shadow-subtle">
+              <h3 className="font-display font-semibold text-base text-espresso dark:text-warmLinen">House Rules & Terms</h3>
+              <ul className="text-xs text-espresso/70 dark:text-sandstone/80 space-y-2">
                 {listing.house_rules?.map((r: string, idx: number) => (
                   <li key={idx} className="flex items-center space-x-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-clay" />
                     <span>{r}</span>
                   </li>
                 ))}
-                <li className="pt-1 text-slate-500">Minimum stay: {listing.min_stay_months} months</li>
-                <li className="text-slate-500">Available from: {listing.available_from}</li>
+                <li className="pt-1 text-espresso/60 dark:text-sandstone/70">Minimum stay: {listing.min_stay_months} months</li>
+                <li className="text-espresso/60 dark:text-sandstone/70">Available from: {listing.available_from}</li>
               </ul>
             </div>
           </div>
 
           {/* Approximate Location Map */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-sm">
+          <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 space-y-4 shadow-subtle">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">Location Privacy Guarantee</h3>
-                <p className="text-xs text-slate-500">Exact address is concealed until host deliberately shares it after mutual match confirmation.</p>
+                <h3 className="font-display font-semibold text-lg text-espresso dark:text-warmLinen">Location Privacy Guarantee</h3>
+                <p className="text-xs text-espresso/60 dark:text-sandstone/70">Exact address is concealed until host deliberately shares it after mutual match confirmation.</p>
               </div>
-              <Lock className="w-5 h-5 text-amber-600" />
+              <Lock className="w-5 h-5 text-clay" />
             </div>
 
             {listing.can_see_exact_address && (
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs text-emerald-800 dark:text-emerald-300">
-                <strong>Revealed Exact Address:</strong> {listing.exact_address}
+              <div className="p-3 bg-[#EBF3EA] dark:bg-[#1E2E20] border border-[#BCD4BC] dark:border-[#2F4732] rounded-btn text-xs text-[#2F5831] dark:text-[#A3D1A6]">
+                <strong className="font-semibold">Revealed Exact Address:</strong> {listing.exact_address}
               </div>
             )}
 
@@ -239,15 +239,15 @@ export default function ListingDetailPage() {
         {/* Sidebar: Transparent Pricing Breakdown & Trust Card */}
         <div className="space-y-6">
           {/* Rent Breakdown Card */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-sm">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+          <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 space-y-4 shadow-subtle">
+            <h3 className="font-display font-semibold text-base text-espresso dark:text-warmLinen tracking-wide uppercase">
               Transparent Financial Breakdown
             </h3>
 
-            <div className="space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
-              <div className="flex justify-between items-center text-sm font-bold text-slate-900 dark:text-slate-100 pt-1 border-b pb-2">
+            <div className="space-y-2.5 text-xs text-espresso/70 dark:text-sandstone/80">
+              <div className="flex justify-between items-center text-sm font-bold text-espresso dark:text-warmLinen pt-1 border-b border-sandstone/40 dark:border-[#332A24] pb-2">
                 <span>Rent Per Person:</span>
-                <span className="text-base text-brand-700 dark:text-brand-400">₹{listing.rent_per_person.toLocaleString()}/mo</span>
+                <span className="text-base text-clay dark:text-[#D4A385]">₹{listing.rent_per_person.toLocaleString()}/mo</span>
               </div>
               <div className="flex justify-between">
                 <span>Total Property Rent:</span>
@@ -263,13 +263,13 @@ export default function ListingDetailPage() {
               </div>
               <div className="flex justify-between">
                 <span>Brokerage:</span>
-                <span className="font-semibold text-emerald-600">₹{listing.brokerage_charges.toLocaleString()} (Zero Brokerage)</span>
+                <span className="font-semibold text-[#2F5831] dark:text-[#A3D1A6]">₹{listing.brokerage_charges.toLocaleString()} (Zero Brokerage)</span>
               </div>
             </div>
 
             <button
               onClick={() => setShowApplyModal(true)}
-              className="w-full py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm transition shadow-sm"
+              className="w-full py-3 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen font-medium text-xs sm:text-sm transition-colors shadow-subtle"
             >
               Apply with Introductory Note
             </button>
@@ -285,14 +285,14 @@ export default function ListingDetailPage() {
       {/* Apply Modal */}
       {showApplyModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Apply to {listing.host_name || 'Host'}</h3>
-            <p className="text-xs text-slate-500">
+          <div className="bg-warmLinen dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 max-w-md w-full shadow-2xl space-y-4">
+            <h3 className="font-display font-semibold text-xl text-espresso dark:text-warmLinen">Apply to {listing.host_name || 'Host'}</h3>
+            <p className="text-xs text-espresso/60 dark:text-sandstone/70">
               Introduce yourself, share your move-in timeline, and explain why you'd be a great flatmate.
             </p>
 
             {applySuccess ? (
-              <div className="p-4 rounded-xl bg-emerald-50 text-emerald-800 text-center text-xs font-semibold">
+              <div className="p-4 rounded-btn bg-[#EBF3EA] text-[#2F5831] dark:bg-[#1E2E20] dark:text-[#A3D1A6] text-center text-xs font-semibold">
                 Application submitted! Redirecting to applications tracker...
               </div>
             ) : (
@@ -303,21 +303,21 @@ export default function ListingDetailPage() {
                   value={applyNote}
                   onChange={(e) => setApplyNote(e.target.value)}
                   placeholder="Hi! I am a student at DU looking for a quiet, clean room. My budget aligns and I am ready to move in next month..."
-                  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full p-3 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-xs focus:outline-none focus:border-clay leading-relaxed"
                 />
 
                 <div className="flex justify-end space-x-2">
                   <button
                     type="button"
                     onClick={() => setShowApplyModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                    className="px-4 py-2 rounded-btn text-xs font-semibold text-espresso/70 dark:text-sandstone hover:bg-oat"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={applying}
-                    className="px-5 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 disabled:opacity-50"
+                    className="px-5 py-2 rounded-btn bg-espresso text-warmLinen text-xs font-medium hover:bg-clay dark:bg-warmLinen dark:text-espresso disabled:opacity-50 transition"
                   >
                     {applying ? 'Submitting...' : 'Submit Application'}
                   </button>
@@ -331,24 +331,24 @@ export default function ListingDetailPage() {
       {/* Report Modal */}
       {showReportModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Report this Listing</h3>
-            <p className="text-xs text-slate-500">
+          <div className="bg-warmLinen dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 max-w-md w-full shadow-2xl space-y-4">
+            <h3 className="font-display font-semibold text-xl text-espresso dark:text-warmLinen">Report this Listing</h3>
+            <p className="text-xs text-espresso/60 dark:text-sandstone/70">
               Help keep RoomSync safe. Reports are reviewed by staff within 24 hours.
             </p>
 
             {reportDone ? (
-              <div className="p-4 rounded-xl bg-emerald-50 text-emerald-800 text-center text-xs font-semibold">
+              <div className="p-4 rounded-btn bg-[#EBF3EA] text-[#2F5831] dark:bg-[#1E2E20] dark:text-[#A3D1A6] text-center text-xs font-semibold">
                 Report submitted to staff queue. Thank you.
               </div>
             ) : (
               <form onSubmit={handleReport} className="space-y-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 block mb-1">Issue Category</label>
+                  <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Issue Category</label>
                   <select
                     value={reportCategory}
                     onChange={(e) => setReportCategory(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                    className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-xs"
                   >
                     <option value="scam">Suspected Advance Deposit Scam</option>
                     <option value="fake_listing">Misrepresented or Duplicate Media</option>
@@ -358,14 +358,14 @@ export default function ListingDetailPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 block mb-1">Explanation</label>
+                  <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Explanation</label>
                   <textarea
                     rows={3}
                     required
                     value={reportDesc}
                     onChange={(e) => setReportDesc(e.target.value)}
                     placeholder="Provide specific details about why you are reporting this listing..."
-                    className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                    className="w-full p-3 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-xs leading-relaxed"
                   />
                 </div>
 
@@ -373,14 +373,14 @@ export default function ListingDetailPage() {
                   <button
                     type="button"
                     onClick={() => setShowReportModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                    className="px-4 py-2 rounded-btn text-xs font-semibold text-espresso/70 dark:text-sandstone hover:bg-oat"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={reporting}
-                    className="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 disabled:opacity-50"
+                    className="px-5 py-2 rounded-btn bg-[#8E2833] text-white text-xs font-medium hover:bg-[#A8323E] disabled:opacity-50 transition"
                   >
                     {reporting ? 'Reporting...' : 'Submit Report'}
                   </button>
