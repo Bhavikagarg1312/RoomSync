@@ -16,8 +16,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${displayFont.variable} ${uiFont.variable}`}>
-
-      <body className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <body className="min-h-screen flex flex-col bg-warmLinen dark:bg-[#1A1613] text-espresso dark:text-warmLinen font-sans">
         <AuthProvider>
           <Navigation />
           <main className="flex-1 pb-20 sm:pb-8">

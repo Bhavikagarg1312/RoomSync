@@ -28,15 +28,15 @@ export default function TrustCard({ trustData }: TrustCardProps) {
     switch (status.toLowerCase()) {
       case 'passed':
       case 'verified':
-        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800';
+        return 'bg-[#EBF3EA] text-[#2F5831] dark:bg-[#1E2E20] dark:text-[#A3D1A6] border-[#BCD4BC] dark:border-[#2F4732]';
       case 'pending':
-        return 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border-amber-200 dark:border-amber-800';
+        return 'bg-[#FAF4E6] text-[#7A5B15] dark:bg-[#2D2616] dark:text-[#E2C783] border-[#E8D4A2] dark:border-[#4A3D20]';
       case 'flagged':
-        return 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-400 border-orange-200 dark:border-orange-800';
+        return 'bg-[#F9EDE6] text-[#8C4626] dark:bg-[#2F1E16] dark:text-[#E09875] border-[#EAC2AE] dark:border-[#4D2E20]';
       case 'rejected':
-        return 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border-rose-200 dark:border-rose-800';
+        return 'bg-[#FCECEE] text-[#8E2833] dark:bg-[#30181A] dark:text-[#ECA1A9] border-[#EFAEB6] dark:border-[#4E2429]';
       default:
-        return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        return 'bg-oat text-espresso/80 dark:bg-[#2A231E] dark:text-sandstone border-sandstone/50 dark:border-[#3D332B]';
     }
   };
 
@@ -53,19 +53,23 @@ export default function TrustCard({ trustData }: TrustCardProps) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+    <div className="bg-warmLinen/70 dark:bg-[#221C18] rounded-card border border-sandstone/60 dark:border-[#382F2A] p-5 shadow-subtle space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="flex items-center justify-between border-b border-sandstone/30 dark:border-[#332A24] pb-3">
         <div className="flex items-center space-x-2">
-          <ShieldCheck className="w-6 h-6 text-brand-700 dark:text-brand-500" />
-          <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100">Itemised Trust Card</h3>
+          <ShieldCheck className="w-5 h-5 text-clay" />
+          <h3 className="font-display font-bold text-xl text-espresso dark:text-warmLinen tracking-tight">
+            Itemised Trust Card
+          </h3>
         </div>
         <div className="flex items-center space-x-1.5">
-          <span className="text-xs text-slate-500">Trust Level:</span>
-          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
-            trustData.overall_trust_level === 'Strong' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
-            trustData.overall_trust_level === 'Standard' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' :
-            'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300'
+          <span className="text-xs text-espresso/60 dark:text-sandstone/70">Trust Level:</span>
+          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider ${
+            trustData.overall_trust_level === 'Strong'
+              ? 'bg-[#EBF3EA] text-[#2F5831] dark:bg-[#1E2E20] dark:text-[#A3D1A6] border border-[#BCD4BC] dark:border-[#2F4732]'
+              : trustData.overall_trust_level === 'Standard'
+              ? 'bg-[#E9F0F4] text-[#234B62] dark:bg-[#1A2832] dark:text-[#9EC0D6] border border-[#B9D2E2] dark:border-[#283E4E]'
+              : 'bg-oat text-espresso/80 dark:bg-[#2A231E] dark:text-sandstone border border-sandstone/40'
           }`}>
             {trustData.overall_trust_level}
           </span>
@@ -78,24 +82,24 @@ export default function TrustCard({ trustData }: TrustCardProps) {
           trustData.checks.map((check) => (
             <div
               key={check.id}
-              className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/40 space-y-2"
+              className="p-3.5 rounded-btn border border-sandstone/40 dark:border-[#322923] bg-oat/50 dark:bg-[#1A1613]/70 space-y-2"
             >
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm text-slate-800 dark:text-slate-200">
+                <span className="font-semibold text-sm text-espresso dark:text-warmLinen">
                   {formatCheckName(check.check_type)}
                 </span>
-                <span className={`px-2 py-0.5 rounded-md text-xs font-medium border ${getBadgeColor(check.status)}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border ${getBadgeColor(check.status)}`}>
                   {check.status.toUpperCase()}
                 </span>
               </div>
 
               {/* Evidence Summary */}
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                <strong className="text-slate-700 dark:text-slate-300">Evidence:</strong> {check.evidence_summary}
+              <p className="text-xs text-espresso/80 dark:text-sandstone leading-relaxed">
+                <strong className="text-espresso dark:text-warmLinen font-semibold">Evidence:</strong> {check.evidence_summary}
               </p>
 
               {/* Verified Date & Method */}
-              <div className="flex items-center space-x-3 text-[11px] text-slate-400">
+              <div className="flex items-center space-x-3 text-[11px] text-espresso/60 dark:text-sandstone/60">
                 <span>Method: {check.method}</span>
                 {check.verified_at && (
                   <span>Verified: {new Date(check.verified_at).toLocaleDateString()}</span>
@@ -103,22 +107,22 @@ export default function TrustCard({ trustData }: TrustCardProps) {
               </div>
 
               {/* Specific Limitation Notice */}
-              <div className="bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/50 rounded-lg p-2 flex items-start space-x-2 text-[11px] text-amber-900 dark:text-amber-300">
-                <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
-                <span>
-                  <strong>Limitation:</strong> {check.limitations_disclaimer}
+              <div className="bg-[#FAF4E6]/80 dark:bg-[#2D2616]/40 border border-[#E8D4A2]/70 dark:border-[#4A3D20] rounded-btn p-2 flex items-start space-x-2 text-[11px] text-[#7A5B15] dark:text-[#E2C783]">
+                <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-clay" />
+                <span className="leading-relaxed">
+                  <strong className="font-semibold">Limitation:</strong> {check.limitations_disclaimer}
                 </span>
               </div>
             </div>
           ))
         ) : (
-          <p className="text-xs text-slate-500 py-2">No verification checks completed yet.</p>
+          <p className="text-xs text-espresso/60 dark:text-sandstone/60 py-2">No verification checks completed yet.</p>
         )}
       </div>
 
       {/* Platform Limitations Guarantee Footer */}
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+      <div className="pt-2 border-t border-sandstone/30 dark:border-[#332A24]">
+        <p className="text-[11px] text-espresso/60 dark:text-sandstone/70 leading-relaxed">
           ℹ️ {trustData.limitations_notice}
         </p>
       </div>

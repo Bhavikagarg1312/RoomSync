@@ -4,8 +4,11 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    @apply bg-warmLinen text-espresso dark:bg-[#1A1613] dark:text-warmLinen font-sans antialiased transition-colors duration-200 selection:bg-clay/20;
+  }
+
+  h1, h2, h3 {
+    @apply tracking-tight;
   }
 }
 
@@ -13,6 +16,6 @@
 .leaflet-container {
   width: 100%;
   height: 100%;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   z-index: 10;
 }

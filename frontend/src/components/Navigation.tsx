@@ -24,23 +24,24 @@ export default function Navigation() {
   const pathname = usePathname();
   const { user, activeRole, switchRole, theme, toggleTheme, lang, toggleLang, t } = useAuth();
 
-  // If in onboarding or login, simplified navigation can be used
   const isAuthPage = pathname.startsWith('/auth');
 
   return (
     <>
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-40 bg-warmLinen/90 dark:bg-[#1A1613]/90 backdrop-blur-md border-b border-sandstone/40 dark:border-[#2F2722] transition-colors">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           {/* Logo & Locality Tag */}
           <div className="flex items-center space-x-3">
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 rounded-lg bg-brand-700 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+            <Link href="/" className="flex items-center space-x-2.5 group">
+              <div className="w-8 h-8 rounded-md bg-espresso dark:bg-warmLinen flex items-center justify-center text-warmLinen dark:text-espresso font-display font-bold text-lg shadow-subtle group-hover:bg-clay dark:group-hover:bg-clay dark:group-hover:text-warmLinen transition-colors">
                 R
               </div>
-              <span className="font-bold text-xl text-brand-800 dark:text-brand-500 tracking-tight">RoomSync</span>
+              <span className="font-display font-semibold text-2xl text-espresso dark:text-warmLinen tracking-tight">
+                RoomSync
+              </span>
             </Link>
-            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-400 border border-brand-200 dark:border-brand-900">
+            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-oat/70 text-espresso/80 dark:bg-[#25201C] dark:text-sandstone border border-sandstone/50 dark:border-[#382F2A]">
               📍 Delhi NCR
             </span>
           </div>
@@ -49,13 +50,13 @@ export default function Navigation() {
           <div className="flex items-center space-x-2 sm:space-x-3">
             {/* Seeking / Hosting Role Switcher Toggle */}
             {user && (
-              <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <div className="flex items-center bg-oat/60 dark:bg-[#25201C] p-0.5 rounded-full border border-sandstone/50 dark:border-[#382F2A] text-xs font-semibold">
                 <button
                   onClick={() => switchRole('seeker')}
                   className={`px-3 py-1 rounded-full transition-all flex items-center space-x-1 ${
                     activeRole === 'seeker'
-                      ? 'bg-brand-700 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      ? 'bg-espresso text-warmLinen dark:bg-warmLinen dark:text-espresso shadow-subtle'
+                      : 'text-espresso/70 dark:text-sandstone hover:text-espresso dark:hover:text-warmLinen'
                   }`}
                 >
                   <span>{t.seeking}</span>
@@ -64,8 +65,8 @@ export default function Navigation() {
                   onClick={() => switchRole('host')}
                   className={`px-3 py-1 rounded-full transition-all flex items-center space-x-1 ${
                     activeRole === 'host'
-                      ? 'bg-brand-700 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      ? 'bg-espresso text-warmLinen dark:bg-warmLinen dark:text-espresso shadow-subtle'
+                      : 'text-espresso/70 dark:text-sandstone hover:text-espresso dark:hover:text-warmLinen'
                   }`}
                 >
                   <span>{t.hosting}</span>
@@ -76,16 +77,16 @@ export default function Navigation() {
             {/* Language Toggle (EN / HI) */}
             <button
               onClick={toggleLang}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="px-2.5 py-1.5 rounded-btn text-xs font-bold uppercase tracking-wider text-espresso/80 dark:text-sandstone hover:bg-sandstone/25 dark:hover:bg-[#2A231E] transition border border-transparent hover:border-sandstone/40"
               title="Toggle English / Hindi"
             >
-              <span className="text-xs font-bold uppercase">{lang}</span>
+              <span>{lang}</span>
             </button>
 
             {/* Dark Mode Toggle */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="p-2 rounded-btn text-espresso/80 dark:text-sandstone hover:bg-sandstone/25 dark:hover:bg-[#2A231E] transition border border-transparent hover:border-sandstone/40"
               title="Toggle Dark Mode"
             >
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -95,7 +96,7 @@ export default function Navigation() {
             {user?.roles?.includes('moderator') && (
               <Link
                 href="/admin"
-                className="hidden md:flex items-center space-x-1 text-xs font-medium bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300 px-2.5 py-1.5 rounded-md border border-amber-200 dark:border-amber-800"
+                className="hidden md:flex items-center space-x-1 text-xs font-semibold bg-clay/10 text-clay dark:bg-clay/20 dark:text-[#D4A385] px-3 py-1.5 rounded-btn border border-clay/30 hover:bg-clay/20 transition"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Admin</span>
@@ -106,16 +107,16 @@ export default function Navigation() {
             {!user ? (
               <Link
                 href="/auth/login"
-                className="bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg transition shadow-sm"
+                className="bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen text-xs sm:text-sm font-medium px-4 py-2 rounded-btn transition-colors shadow-subtle"
               >
                 Sign In
               </Link>
             ) : (
               <Link
                 href="/profile"
-                className="flex items-center space-x-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-brand-700"
+                className="flex items-center space-x-2 text-xs font-medium text-espresso dark:text-sandstone hover:text-clay dark:hover:text-clay transition"
               >
-                <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-700 dark:text-slate-200">
+                <div className="w-8 h-8 rounded-full bg-sandstone/40 dark:bg-[#322923] border border-sandstone/60 dark:border-[#3D332B] flex items-center justify-center font-bold text-espresso dark:text-warmLinen text-xs">
                   {user.profile?.full_name ? user.profile.full_name[0] : 'U'}
                 </div>
               </Link>
@@ -126,58 +127,58 @@ export default function Navigation() {
 
       {/* Persistent Bottom Navigation Bar (Mobile-First) */}
       {!isAuthPage && (
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 sm:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-warmLinen/95 dark:bg-[#1A1613]/95 backdrop-blur-md border-t border-sandstone/40 dark:border-[#2F2722] sm:hidden transition-colors">
           <div className="grid grid-cols-5 h-16">
             {activeRole === 'seeker' ? (
               <>
                 <Link
                   href="/search"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname === '/search' ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname === '/search' ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <Search className="w-5 h-5" />
-                  <span className="text-[10px]">{t.explore}</span>
+                  <span className="text-[10px] tracking-tight">{t.explore}</span>
                 </Link>
 
                 <Link
                   href="/seeker/applications"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname.startsWith('/seeker/applications') ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname.startsWith('/seeker/applications') ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <FileText className="w-5 h-5" />
-                  <span className="text-[10px]">{t.applications}</span>
+                  <span className="text-[10px] tracking-tight">{t.applications}</span>
                 </Link>
 
                 <Link
                   href="/seeker/saved"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname === '/seeker/saved' ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname === '/seeker/saved' ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <Heart className="w-5 h-5" />
-                  <span className="text-[10px]">{t.saved}</span>
+                  <span className="text-[10px] tracking-tight">{t.saved}</span>
                 </Link>
 
                 <Link
                   href="/messages"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname.startsWith('/messages') ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname.startsWith('/messages') ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <MessageSquare className="w-5 h-5" />
-                  <span className="text-[10px]">{t.messages}</span>
+                  <span className="text-[10px] tracking-tight">{t.messages}</span>
                 </Link>
 
                 <Link
                   href="/profile"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname === '/profile' ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname === '/profile' ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <UserIcon className="w-5 h-5" />
-                  <span className="text-[10px]">{t.profile}</span>
+                  <span className="text-[10px] tracking-tight">{t.profile}</span>
                 </Link>
               </>
             ) : (
@@ -185,51 +186,51 @@ export default function Navigation() {
                 <Link
                   href="/host/listings"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname === '/host/listings' ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname === '/host/listings' ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <Home className="w-5 h-5" />
-                  <span className="text-[10px]">{t.myListings}</span>
+                  <span className="text-[10px] tracking-tight">{t.myListings}</span>
                 </Link>
 
                 <Link
                   href="/host/applicants"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname === '/host/applicants' ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname === '/host/applicants' ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <Users className="w-5 h-5" />
-                  <span className="text-[10px]">{t.applicants}</span>
+                  <span className="text-[10px] tracking-tight">{t.applicants}</span>
                 </Link>
 
                 <Link
                   href="/host/listings/new"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname === '/host/listings/new' ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-brand-600'
+                    pathname === '/host/listings/new' ? 'text-clay font-bold' : 'text-clay/80'
                   }`}
                 >
-                  <PlusCircle className="w-5 h-5 text-brand-700" />
-                  <span className="text-[10px] font-bold text-brand-700">{t.addListing}</span>
+                  <PlusCircle className="w-5 h-5 text-clay" />
+                  <span className="text-[10px] font-bold text-clay">{t.addListing}</span>
                 </Link>
 
                 <Link
                   href="/messages"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname.startsWith('/messages') ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname.startsWith('/messages') ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <MessageSquare className="w-5 h-5" />
-                  <span className="text-[10px]">{t.messages}</span>
+                  <span className="text-[10px] tracking-tight">{t.messages}</span>
                 </Link>
 
                 <Link
                   href="/profile"
                   className={`flex flex-col items-center justify-center space-y-1 ${
-                    pathname === '/profile' ? 'text-brand-700 dark:text-brand-400 font-semibold' : 'text-slate-500'
+                    pathname === '/profile' ? 'text-clay font-bold' : 'text-espresso/60 dark:text-sandstone/60'
                   }`}
                 >
                   <UserIcon className="w-5 h-5" />
-                  <span className="text-[10px]">{t.profile}</span>
+                  <span className="text-[10px] tracking-tight">{t.profile}</span>
                 </Link>
               </>
             )}
