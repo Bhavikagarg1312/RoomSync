@@ -6,7 +6,8 @@ from fastapi import HTTPException, status
 from app.models.safety import Block, Report, ModerationCase, Appeal, AuditLog
 from app.models.chat import Conversation
 from app.models.listing import Property
-from app.models.user import User
+from app.models.user import User, UserRole
+from app.models.application import Application, Match
 
 class ModerationService:
     @staticmethod
@@ -81,16 +82,25 @@ class ModerationService:
         Block a user.
         Invariants:
         1. Cannot block yourself.
-        2. Deactivates any active 1:1 conversation between these two users immediately.
+        2. Target user must exist.
+        3. Deactivates all active 1:1 conversations between these two users immediately.
+        4. Cancels any active matches and pending/accepted applications between them.
         """
         if blocker_id == blocked_user_id:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot block yourself.")
 
-        # Check existing block
+        # Verify target user exists
+        stmt_target = select(User).where(User.id == blocked_user_id)
+        res_target = await db.execute(stmt_target)
+        if not res_target.scalars().first():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Target user not found.")
+
+        # Check existing block (idempotent / safe)
         stmt = select(Block).where(Block.blocker_id == blocker_id, Block.blocked_user_id == blocked_user_id)
         res = await db.execute(stmt)
-        if res.scalars().first():
-            return res.scalars().first()
+        existing_block = res.scalars().first()
+        if existing_block:
+            return existing_block
 
         block = Block(
             blocker_id=blocker_id,
@@ -100,7 +110,7 @@ class ModerationService:
         )
         db.add(block)
 
-        # Deactivate any active conversation between them
+        # Deactivate all active conversations between them
         stmt_conv = select(Conversation).where(
             or_(
                 and_(Conversation.participant_one_id == blocker_id, Conversation.participant_two_id == blocked_user_id),
@@ -108,13 +118,135 @@ class ModerationService:
             )
         )
         res_conv = await db.execute(stmt_conv)
-        conv = res_conv.scalars().first()
-        if conv:
+        for conv in res_conv.scalars().all():
             conv.is_active = False
+
+        # Cancel any active matches between them
+        stmt_match = select(Match).where(
+            or_(
+                and_(Match.host_id == blocker_id, Match.seeker_id == blocked_user_id),
+                and_(Match.host_id == blocked_user_id, Match.seeker_id == blocker_id)
+            ),
+            Match.status == "active"
+        )
+        res_match = await db.execute(stmt_match)
+        for match in res_match.scalars().all():
+            match.status = "cancelled"
+
+        # Cancel any pending or accepted applications between them
+        stmt_app = select(Application).where(
+            or_(
+                and_(Application.host_id == blocker_id, Application.seeker_id == blocked_user_id),
+                and_(Application.host_id == blocked_user_id, Application.seeker_id == blocker_id)
+            ),
+            Application.status.in_(["pending_host_review", "host_accepted"])
+        )
+        res_app = await db.execute(stmt_app)
+        for app_record in res_app.scalars().all():
+            app_record.status = "cancelled"
 
         await db.commit()
         await db.refresh(block)
         return block
+
+    @staticmethod
+    async def unblock_user(
+        actor_id: str,
+        blocked_user_id: str,
+        db: AsyncSession,
+        blocker_id: Optional[str] = None
+    ) -> bool:
+        """
+        Unblock a user.
+        Strict Invariants:
+        1. Cannot unblock yourself.
+        2. Only the user who created the block can unblock that user,
+           unless an authorized staff (admin or moderator) action applies.
+        3. Blocked user cannot unblock the blocker (HTTP 403 Forbidden).
+        """
+        if actor_id == blocked_user_id:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot unblock yourself.")
+
+        # Check if actor is an authorized staff member (admin or moderator)
+        stmt_role = select(UserRole).where(
+            UserRole.user_id == actor_id,
+            UserRole.role.in_(["admin", "moderator"]),
+            UserRole.is_active == True
+        )
+        res_role = await db.execute(stmt_role)
+        is_staff = res_role.scalars().first() is not None
+
+        if is_staff:
+            # Staff admin action can unblock any block
+            if blocker_id:
+                stmt_block = select(Block).where(
+                    Block.blocker_id == blocker_id,
+                    Block.blocked_user_id == blocked_user_id
+                )
+            else:
+                stmt_block = select(Block).where(
+                    or_(
+                        Block.blocked_user_id == blocked_user_id,
+                        and_(Block.blocker_id == actor_id, Block.blocked_user_id == blocked_user_id)
+                    )
+                )
+            res_block = await db.execute(stmt_block)
+            block = res_block.scalars().first()
+            if not block:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No active block found.")
+
+            await ModerationService.log_audit(
+                actor_id=actor_id,
+                action="ADMIN_UNBLOCK_USER",
+                resource_type="user",
+                resource_id=blocked_user_id,
+                details={
+                    "block_id": block.id,
+                    "blocker_id": block.blocker_id,
+                    "blocked_user_id": block.blocked_user_id
+                },
+                db=db
+            )
+            await db.delete(block)
+            await db.commit()
+            return True
+
+        # Non-staff caller: Must be the user who created the block
+        stmt_my_block = select(Block).where(
+            Block.blocker_id == actor_id,
+            Block.blocked_user_id == blocked_user_id
+        )
+        res_my_block = await db.execute(stmt_my_block)
+        block = res_my_block.scalars().first()
+
+        if block:
+            await db.delete(block)
+            await db.commit()
+            return True
+
+        # Check if the caller was the one who got blocked (reverse block)
+        stmt_rev = select(Block).where(
+            Block.blocker_id == blocked_user_id,
+            Block.blocked_user_id == actor_id
+        )
+        res_rev = await db.execute(stmt_rev)
+        rev_block = res_rev.scalars().first()
+        if rev_block:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only the user who created the block can unblock that user."
+            )
+
+        if blocker_id and blocker_id != actor_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only the user who created the block can unblock that user."
+            )
+
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No active block found for this user."
+        )
 
     @staticmethod
     async def is_blocked(user_a: str, user_b: str, db: AsyncSession) -> bool:

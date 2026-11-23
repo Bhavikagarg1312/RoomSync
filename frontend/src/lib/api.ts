@@ -1,40 +1,42 @@
+const getLocalItem = (key: string) => {
+  if (typeof window !== 'undefined') {
+    return window.localStorage.getItem(key);
+  }
+  return null;
+};
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
 export async function apiFetch(endpoint: string, options: RequestInit = {}) {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('roomsync_token') : null;
+  const token = typeof window !== 'undefined' ? getLocalItem('roomsync_token') : null;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> || {})
   };
-
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-
   // Handle FormData where Content-Type is auto-managed
   if (options.body instanceof FormData) {
-    delete headers['Content-Type'];
+    delete (headers as any)['Content-Type'];
   }
-
   const res = await fetch(`${API_BASE}${endpoint}`, {
     ...options,
     headers
   });
-
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({ detail: "Network request failed" }));
     throw new Error(errorData.detail || `Request failed with status ${res.status}`);
   }
-
   return res.json();
 }
 
 export const api = {
   // Auth
   requestOtp: (phone: string) => apiFetch('/auth/request-otp', { method: 'POST', body: JSON.stringify({ phone }) }),
-  verifyOtp: (phone: string, otp_code: string) => apiFetch('/auth/verify-otp', { method: 'POST', body: JSON.stringify({ phone, otp_code }) }),
+  verifyOtp: (phone: string, otp_code: string, role?: string) =>
+    apiFetch('/auth/verify-otp', { method: 'POST', body: JSON.stringify({ phone, otp_code, role }) }),
   getMe: () => apiFetch('/auth/me'),
-  switchRole: (new_role: string) => apiFetch('/auth/role-mode', { method: 'PATCH', body: JSON.stringify({ new_role }) }),
 
   // Profile & Preferences
   updateProfile: (data: any) => apiFetch('/users/profile', { method: 'PUT', body: JSON.stringify(data) }),
@@ -60,6 +62,7 @@ export const api = {
 
   // Chat
   getConversations: () => apiFetch('/conversations'),
+  getConversation: (id: string) => apiFetch(`/conversations/${id}`),
   getMessages: (id: string) => apiFetch(`/conversations/${id}/messages`),
   sendMessage: (id: string, content: string) => apiFetch(`/conversations/${id}/messages`, { method: 'POST', body: JSON.stringify({ content }) }),
   shareExactAddress: (id: string) => apiFetch(`/conversations/${id}/share-address`, { method: 'POST' }),
@@ -73,7 +76,10 @@ export const api = {
 
   // Safety & Moderation
   blockUser: (blocked_user_id: string, reason?: string) => apiFetch('/safety/block', { method: 'POST', body: JSON.stringify({ blocked_user_id, reason }) }),
+  unblockUser: (blocked_user_id: string, blocker_id?: string) => apiFetch('/safety/unblock', { method: 'POST', body: JSON.stringify({ blocked_user_id, blocker_id }) }),
+  getBlockedUsers: () => apiFetch('/safety/blocked'),
   reportEntity: (data: any) => apiFetch('/safety/report', { method: 'POST', body: JSON.stringify(data) }),
+  submitAppeir: (data: any) => apiFetch('/safety/appeir', { method: 'POST', body: JSON.stringify(data) }),
   submitAppeal: (data: any) => apiFetch('/safety/appeal', { method: 'POST', body: JSON.stringify(data) }),
   toggleSaveListing: (propertyId: string) => apiFetch(`/safety/save-listing/${propertyId}`, { method: 'POST' }),
   getSavedListings: () => apiFetch('/safety/saved-listings'),
@@ -86,5 +92,5 @@ export const api = {
   getAdminDashboard: () => apiFetch('/admin/dashboard'),
   getAdminCases: (status?: string) => apiFetch(`/admin/cases?status_filter=${status || 'all'}`),
   decideAdminCase: (id: string, action: string, decision_notes: string) => apiFetch(`/admin/cases/${id}/decide`, { method: 'POST', body: JSON.stringify({ action, decision_notes }) }),
-  getAuditLogs: () => apiFetch('/admin/audit-logs'),
+  getAuditLogs: () => apiFetch('/admin/audit-logs')
 };

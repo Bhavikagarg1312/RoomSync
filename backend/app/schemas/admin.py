@@ -19,6 +19,20 @@ class BlockCreateRequest(BaseModel):
     blocked_user_id: str
     reason: Optional[str] = None
 
+class UnblockRequest(BaseModel):
+    blocked_user_id: str
+    blocker_id: Optional[str] = None
+
+class BlockedUserResponse(BaseModel):
+    id: str
+    blocked_user_id: str
+    blocked_user_name: str
+    reason: Optional[str] = None
+    created_at: str
+
+    class Config:
+        from_attributes = True
+
 class AuditLogResponse(BaseModel):
     id: str
     actor_id: str

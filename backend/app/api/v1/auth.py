@@ -20,7 +20,7 @@ async def request_otp(payload: OTPRequest, db: AsyncSession = Depends(get_db)):
 @router.post("/verify-otp", response_model=TokenResponse)
 async def verify_otp(payload: OTPVerifyRequest, db: AsyncSession = Depends(get_db)):
     """Verify phone OTP and retrieve JWT bearer token."""
-    user, token, is_new = await AuthService.verify_otp(payload.phone, payload.otp_code, db)
+    user, token, is_new = await AuthService.verify_otp(payload.phone, payload.otp_code, db, role=payload.role)
     return TokenResponse(
         access_token=token,
         user_id=user.id,

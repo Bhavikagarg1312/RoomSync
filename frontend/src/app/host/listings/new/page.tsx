@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -45,6 +45,7 @@ export default function CreateListingPage() {
   const [timeLeft, setTimeLeft] = useState(15 * 60); // 15 minutes
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoSubmitted, setVideoSubmitted] = useState(false);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
 
   const handleNext = async () => {
     if (step === 3) {
@@ -52,7 +53,22 @@ export default function CreateListingPage() {
       try {
         const res = await api.createListing(formData);
         setCreatedListingId(res.id);
+
+        let photoUploadFailed = false;
+        for (const photo of photoFiles) {
+          const mediaForm = new FormData();
+          mediaForm.append('file', photo);
+          try {
+            await api.uploadMedia(res.id, mediaForm);
+          } catch {
+            photoUploadFailed = true;
+          }
+        }
+
         setStep(4);
+        if (photoUploadFailed) {
+          alert('Listing created, but some photos could not be uploaded. You can continue with video verification.');
+        }
       } catch (err: any) {
         alert(err.message || 'Error saving listing');
       } finally {
@@ -134,7 +150,7 @@ export default function CreateListingPage() {
               required
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="e.g. Sunny 2BHK in Saket — Private Room for Flatmate"
+              placeholder="e.g. Sunny 2BHK in Saket â€” Private Room for Flatmate"
               className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm focus:outline-none focus:border-clay"
             />
           </div>
@@ -217,12 +233,12 @@ export default function CreateListingPage() {
       {step === 2 && (
         <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
           <div className="p-3 bg-oat/70 dark:bg-[#25201C] border border-sandstone/60 dark:border-[#382F2A] rounded-btn text-xs text-espresso/80 dark:text-sandstone">
-            💡 <strong>Transparent Pricing:</strong> Always distinguish total flat rent from per-person rent so seekers know their exact monthly commitment.
+            ðŸ’¡ <strong>Transparent Pricing:</strong> Always distinguish total flat rent from per-person rent so seekers know their exact monthly commitment.
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Rent Per Person (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Rent Per Person (â‚¹)</label>
               <input
                 type="number"
                 value={formData.rent_per_person}
@@ -232,7 +248,7 @@ export default function CreateListingPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Total Flat Rent (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Total Flat Rent (â‚¹)</label>
               <input
                 type="number"
                 value={formData.total_rent}
@@ -244,7 +260,7 @@ export default function CreateListingPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Security Deposit (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Security Deposit (â‚¹)</label>
               <input
                 type="number"
                 value={formData.security_deposit}
@@ -254,7 +270,7 @@ export default function CreateListingPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Monthly Maintenance (₹)</label>
+              <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block mb-1">Monthly Maintenance (â‚¹)</label>
               <input
                 type="number"
                 value={formData.maintenance_charges}
@@ -270,7 +286,7 @@ export default function CreateListingPage() {
       {step === 3 && (
         <div className="bg-warmLinen/80 dark:bg-[#201A16] border border-sandstone/60 dark:border-[#382F2A] rounded-card p-6 shadow-subtle space-y-4">
           <div className="p-3 bg-[#FAF4E6] dark:bg-[#2D2616]/40 border border-[#E8D4A2] dark:border-[#4A3D20] rounded-btn text-xs text-[#7A5B15] dark:text-[#E2C783]">
-            🔒 <strong>Address Privacy Guarantee:</strong> The exact address will NOT be visible on public searches. Only confirmed matched seekers receive it when you voluntarily share it.
+            ðŸ”’ <strong>Address Privacy Guarantee:</strong> The exact address will NOT be visible on public searches. Only confirmed matched seekers receive it when you voluntarily share it.
           </div>
 
           <div>
@@ -308,6 +324,38 @@ export default function CreateListingPage() {
                 className="w-full p-2.5 rounded-btn border border-sandstone/60 dark:border-[#382F2A] bg-warmLinen/50 dark:bg-[#1A1613] text-espresso dark:text-warmLinen text-sm"
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block">
+              Property Photos (Maximum 5, 5 MB each)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => {
+                const selected = Array.from(e.target.files || []).slice(0, 5);
+                const valid = selected.filter(
+                  (file) => file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024
+                );
+                if (valid.length !== selected.length) {
+                  alert('Choose up to 5 image files, each under 5 MB.');
+                }
+                setPhotoFiles(valid);
+              }}
+              className="w-full text-xs text-espresso/70 dark:text-sandstone file:mr-2 file:py-2 file:px-3 file:rounded-btn file:border-0 file:text-xs file:font-medium file:bg-espresso file:text-warmLinen cursor-pointer"
+            />
+            {photoFiles.length > 0 && (
+              <div className="text-xs text-espresso/70 dark:text-sandstone space-y-1">
+                {photoFiles.map((photo, index) => (
+                  <p key={`${photo.name}-${index}`}>✓ {photo.name}</p>
+                ))}
+              </div>
+            )}
+            <p className="text-[11px] text-espresso/50 dark:text-sandstone/60">
+              Add clear room and property photos to help seekers understand the space.
+            </p>
           </div>
         </div>
       )}
@@ -351,7 +399,7 @@ export default function CreateListingPage() {
 
                 {videoSubmitted ? (
                   <div className="p-4 rounded-btn bg-[#EBF3EA] dark:bg-[#1E2E20] border border-[#BCD4BC] dark:border-[#2F4732] text-[#2F5831] dark:text-[#A3D1A6] text-xs text-center font-semibold">
-                    ✅ Fresh video submitted! Staff will review it against code {challengeCode}. Your listing is now active.
+                    âœ… Fresh video submitted! Staff will review it against code {challengeCode}. Your listing is now active.
                   </div>
                 ) : (
                   <form onSubmit={handleVideoUpload} className="space-y-3">
@@ -374,7 +422,7 @@ export default function CreateListingPage() {
 
                 {/* Mandatory Disclaimer */}
                 <div className="p-3 bg-[#FAF4E6] dark:bg-[#2D2616]/40 border border-[#E8D4A2] dark:border-[#4A3D20] rounded-btn text-[11px] text-[#7A5B15] dark:text-[#E2C783] leading-relaxed">
-                  ⚠️ <strong>Transparency Disclaimer:</strong> Proves recency of physical access only; does not prove property ownership, rental authority, or absence of digital alterations.
+                  âš ï¸ <strong>Transparency Disclaimer:</strong> Proves recency of physical access only; does not prove property ownership, rental authority, or absence of digital alterations.
                 </div>
               </div>
             )}
@@ -418,3 +466,4 @@ export default function CreateListingPage() {
     </div>
   );
 }
+

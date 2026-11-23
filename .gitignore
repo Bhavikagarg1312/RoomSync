@@ -16,3 +16,18 @@ frontend/out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Temporary files and backups
+*.backup
+*.bak
+*.language-backup
+test-results/
+storage/

@@ -1,3 +1,4 @@
+// Ensure global Tailwind styles are applied
 import './globals.css';
 import { displayFont, uiFont } from '@/app/fonts';
 

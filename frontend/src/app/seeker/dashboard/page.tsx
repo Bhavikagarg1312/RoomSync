@@ -33,21 +33,21 @@ export default function SeekerDashboardPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-warmLinen to-clay text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-brand-200">Seeker Hub • Delhi NCR</span>
+      <div className="bg-[#454B3B] text-[#F5F0E8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#D9C8B3]">Seeker Hub • Delhi NCR</span>
         <h1 className="text-2xl sm:text-3xl font-extrabold">
           Welcome back, {user?.profile?.full_name ? user.profile.full_name.split(' ')[0] : 'Member'}!
         </h1>
-        <p className="text-xs sm:text-sm text-brand-100 max-w-xl">
+        <p className="text-xs sm:text-sm text-[#D9C8B3] max-w-xl">
           Track your room applications, verify lifestyle compatibility, and discover verified rooms in Saket, Hauz Khas, and Noida.
         </p>
 
         <div className="pt-2">
           <Link
             href="/search"
-            className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-white text-brand-900 font-bold text-xs shadow-sm hover:bg-brand-50 transition"
+            className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[#F5F0E8] text-[#454B3B] font-bold text-xs shadow-sm hover:bg-[#E8DED1] transition"
           >
-            <Search className="w-3.5 h-3.5 text-brand-700" />
+            <Search className="w-3.5 h-3.5 text-[#454B3B]" />
             <span>Search Delhi NCR Listings</span>
           </Link>
         </div>
@@ -96,7 +96,7 @@ export default function SeekerDashboardPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-espresso dark:text-slate-100">Featured Verified Listings</h2>
-          <Link href="/search" className="text-xs font-semibold text-brand-700 dark:text-brand-400 hover:underline">
+          <Link href="/search" className="text-xs font-semibold text-[#454B3B] dark:text-brand-400 hover:underline">
             View All &rarr;
           </Link>
         </div>
@@ -109,7 +109,7 @@ export default function SeekerDashboardPage() {
               className="bg-warmLinen dark:bg-[#1A1613] border border-sandstone dark:border-sandstone/80 rounded-2xl overflow-hidden shadow-sm hover:border-brand-500 transition flex flex-col justify-between"
             >
               <div className="p-4 space-y-2">
-                <span className="text-[10px] font-bold text-brand-700 dark:text-brand-400 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-[#454B3B] dark:text-brand-400 uppercase tracking-wider">
                   {item.locality} • {item.property_type.toUpperCase()}
                 </span>
                 <h3 className="font-bold text-sm text-espresso dark:text-slate-100 line-clamp-1">{item.title}</h3>
@@ -123,7 +123,7 @@ export default function SeekerDashboardPage() {
                     ₹{item.rent_per_person.toLocaleString()}
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-brand-700">Details &rarr;</span>
+                <span className="text-xs font-semibold text-[#454B3B]">Details &rarr;</span>
               </div>
             </Link>
           ))}

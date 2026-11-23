@@ -19,6 +19,7 @@ from app.models.chat import Conversation, Message
 from app.models.safety import Block, AuditLog, ModerationCase
 from app.services.matching_service import MatchingService
 from app.services.trust_service import TrustService
+from app.services.moderation_service import ModerationService
 
 @pytest_asyncio.fixture(scope="session")
 async def client():
@@ -363,3 +364,273 @@ async def test_tc14_moderation_requires_written_reason_and_logs_audit(client, db
     audit = res_audit.scalars().first()
     assert audit is not None
     assert audit.action == "MODERATION_REJECT"
+
+
+# ---------------------------------------------------------------------------
+# TC-15 through TC-18: Block user feature
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_tc15_block_user_success(client, db_session):
+    """TC-15: Authenticated user can block another user successfully."""
+    # Use user C (phone +919876543212) to block user B (+919876543211)
+    # so we don't disturb the existing block state from TC-10 (A blocked B).
+    token_c = await get_test_token("+919876543212", db_session)
+
+    stmt_b = select(User).where(User.phone == "+919876543211")
+    res_b = await db_session.execute(stmt_b)
+    user_b = res_b.scalars().first()
+
+    response = await client.post(
+        "/api/v1/safety/block",
+        json={"blocked_user_id": user_b.id, "reason": "TC-15 test block"},
+        headers={"Authorization": f"Bearer {token_c}"}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["success"] is True
+    assert "blocked" in data["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_tc16_block_self_rejected(client, db_session):
+    """TC-16: Blocking yourself is rejected with HTTP 400."""
+    token_a = await get_test_token("+919876543210", db_session)
+
+    stmt_a = select(User).where(User.phone == "+919876543210")
+    res_a = await db_session.execute(stmt_a)
+    user_a = res_a.scalars().first()
+
+    response = await client.post(
+        "/api/v1/safety/block",
+        json={"blocked_user_id": user_a.id, "reason": "trying to block myself"},
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert response.status_code == 400
+    assert "yourself" in response.json()["detail"].lower()
+
+
+@pytest.mark.asyncio
+async def test_tc17_duplicate_block_handled_gracefully(client, db_session):
+    """TC-17: Blocking the same user twice returns 200 (not 500)."""
+    # TC-10 already has A blocking B; calling it again must NOT 500.
+    token_a = await get_test_token("+919876543210", db_session)
+
+    stmt_b = select(User).where(User.phone == "+919876543211")
+    res_b = await db_session.execute(stmt_b)
+    user_b = res_b.scalars().first()
+
+    response = await client.post(
+        "/api/v1/safety/block",
+        json={"blocked_user_id": user_b.id, "reason": "duplicate attempt"},
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    # Must NOT be a 500 — either 200 (idempotent) or 409 (already blocked)
+    assert response.status_code != 500
+    assert response.status_code in [200, 409]
+
+
+@pytest.mark.asyncio
+async def test_tc18_block_unauthenticated_rejected(client):
+    """TC-18: Block request without a JWT token returns 401."""
+    response = await client.post(
+        "/api/v1/safety/block",
+        json={"blocked_user_id": "some-user-id", "reason": "no token test"}
+    )
+    assert response.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# TC-19 through TC-22: Unblock, Cross-Role & Application Restrictions
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_tc19_unblock_authorization(client, db_session):
+    """TC-19: Unblock authorization rules (unauthenticated 401, self-unblock 400, creator 200)."""
+    token_a = await get_test_token("+919876543210", db_session)
+
+    stmt_a = select(User).where(User.phone == "+919876543210")
+    res_a = await db_session.execute(stmt_a)
+    user_a = res_a.scalars().first()
+
+    stmt_b = select(User).where(User.phone == "+919876543211")
+    res_b = await db_session.execute(stmt_b)
+    user_b = res_b.scalars().first()
+
+    # 1. Unauthenticated request rejected with 401
+    resp_unauth = await client.post(
+        "/api/v1/safety/unblock",
+        json={"blocked_user_id": user_b.id}
+    )
+    assert resp_unauth.status_code == 401
+
+    # 2. Self-unblock rejected with 400
+    resp_self = await client.post(
+        "/api/v1/safety/unblock",
+        json={"blocked_user_id": user_a.id},
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_self.status_code == 400
+    assert "yourself" in resp_self.json()["detail"].lower()
+
+    # 3. Blocker (User A) successfully unblocks User B
+    resp_unblock = await client.post(
+        "/api/v1/safety/unblock",
+        json={"blocked_user_id": user_b.id},
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_unblock.status_code == 200
+    assert resp_unblock.json()["success"] is True
+
+    # 4. Repeating unblock when no active block exists returns 404
+    resp_repeat = await client.post(
+        "/api/v1/safety/unblock",
+        json={"blocked_user_id": user_b.id},
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_repeat.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_tc20_blocked_user_cannot_unblock_their_blocker(client, db_session):
+    """TC-20: Blocked user cannot unblock their blocker (403), but authorized admin can unblock (200 with audit)."""
+    token_b = await get_test_token("+919876543211", db_session)
+    token_c = await get_test_token("+919876543212", db_session)
+    token_mod = await get_test_token("+919876543299", db_session)
+
+    stmt_b = select(User).where(User.phone == "+919876543211")
+    res_b = await db_session.execute(stmt_b)
+    user_b = res_b.scalars().first()
+
+    stmt_c = select(User).where(User.phone == "+919876543212")
+    res_c = await db_session.execute(stmt_c)
+    user_c = res_c.scalars().first()
+
+    # In TC-15, User C blocked User B.
+    # User B attempts to unblock User C -> Must be rejected with 403 Forbidden.
+    resp_blocked_unblock = await client.post(
+        "/api/v1/safety/unblock",
+        json={"blocked_user_id": user_c.id},
+        headers={"Authorization": f"Bearer {token_b}"}
+    )
+    assert resp_blocked_unblock.status_code == 403
+    assert "only the user who created the block" in resp_blocked_unblock.json()["detail"].lower()
+
+    # Authorized admin / moderator unblocks User B on behalf of platform
+    resp_admin_unblock = await client.post(
+        "/api/v1/safety/unblock",
+        json={"blocked_user_id": user_b.id, "blocker_id": user_c.id},
+        headers={"Authorization": f"Bearer {token_mod}"}
+    )
+    assert resp_admin_unblock.status_code == 200
+    assert resp_admin_unblock.json()["success"] is True
+
+    # Verify audit log entry recorded
+    stmt_audit = select(AuditLog).where(
+        AuditLog.action == "ADMIN_UNBLOCK_USER",
+        AuditLog.resource_id == user_b.id
+    )
+    res_audit = await db_session.execute(stmt_audit)
+    audit = res_audit.scalars().first()
+    assert audit is not None
+
+
+@pytest.mark.asyncio
+async def test_tc21_cross_role_blocking_restrictions(client, db_session):
+    """TC-21: Cross-role blocking (seeker blocks host) closes conversation and prohibits contact sharing."""
+    token_a = await get_test_token("+919876543210", db_session)
+    token_b = await get_test_token("+919876543211", db_session)
+
+    stmt_a = select(User).where(User.phone == "+919876543210")
+    res_a = await db_session.execute(stmt_a)
+    user_a = res_a.scalars().first()
+
+    # Seeker B blocks Host A
+    resp_block = await client.post(
+        "/api/v1/safety/block",
+        json={"blocked_user_id": user_a.id, "reason": "Cross-role block test"},
+        headers={"Authorization": f"Bearer {token_b}"}
+    )
+    assert resp_block.status_code == 200
+
+    # Get conversation
+    resp_convs = await client.get("/api/v1/conversations", headers={"Authorization": f"Bearer {token_a}"})
+    assert resp_convs.status_code == 200
+    conv_id = resp_convs.json()[0]["id"]
+
+    # Host A attempts to share exact address in blocked/closed conversation -> 403 Forbidden
+    resp_address = await client.post(
+        f"/api/v1/conversations/{conv_id}/share-address",
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_address.status_code == 403
+    assert "closed" in resp_address.json()["detail"].lower() or "block" in resp_address.json()["detail"].lower()
+
+    # Host A attempts to share phone number in blocked/closed conversation -> 403 Forbidden
+    resp_phone = await client.post(
+        f"/api/v1/conversations/{conv_id}/share-phone",
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_phone.status_code == 403
+    assert "closed" in resp_phone.json()["detail"].lower() or "block" in resp_phone.json()["detail"].lower()
+
+    # Host A attempts to send message -> 403 Forbidden
+    resp_msg = await client.post(
+        f"/api/v1/conversations/{conv_id}/messages",
+        json={"content": "Are you available?"},
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_msg.status_code == 403
+
+    # Clean up: Seeker B unblocks Host A
+    resp_unblock = await client.post(
+        "/api/v1/safety/unblock",
+        json={"blocked_user_id": user_a.id},
+        headers={"Authorization": f"Bearer {token_b}"}
+    )
+    assert resp_unblock.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_tc22_prevention_of_application_between_blocked_users(client, db_session):
+    """TC-22: Blocked user cannot apply to blocker's listing; unblocking restores ability to apply."""
+    token_a = await get_test_token("+919876543210", db_session)
+    token_b = await get_test_token("+919876543211", db_session)
+
+    stmt_b = select(User).where(User.phone == "+919876543211")
+    res_b = await db_session.execute(stmt_b)
+    user_b = res_b.scalars().first()
+
+    # Host A has Saket listing
+    stmt_prop = select(Property).where(Property.locality == "Saket")
+    res_prop = await db_session.execute(stmt_prop)
+    prop = res_prop.scalars().first()
+
+    # Host A blocks Seeker B
+    resp_block = await client.post(
+        "/api/v1/safety/block",
+        json={"blocked_user_id": user_b.id, "reason": "Blocking before application test"},
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_block.status_code == 200
+
+    # Seeker B attempts to apply to Host A's Saket listing -> 403 Forbidden
+    resp_apply = await client.post(
+        "/api/v1/applications",
+        json={"property_id": prop.id, "note": "Applying while blocked"},
+        headers={"Authorization": f"Bearer {token_b}"}
+    )
+    assert resp_apply.status_code == 403
+    assert "blocked" in resp_apply.json()["detail"].lower()
+
+    # Host A unblocks Seeker B via DELETE alias
+    resp_unblock_del = await client.delete(
+        f"/api/v1/safety/block/{user_b.id}",
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_unblock_del.status_code == 200
+    assert resp_unblock_del.json()["success"] is True
+
+    # Verify is_blocked between user_b and host_a is now False
+    is_still_blocked = await ModerationService.is_blocked(user_b.id, prop.host_id, db_session)
+    assert is_still_blocked is False

@@ -4,11 +4,12 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { ShieldCheck, Phone, KeyRound, ArrowRight, Sparkles } from 'lucide-react';
+import { ShieldCheck, Phone, KeyRound, ArrowRight, Sparkles, Search, Home } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const [selectedRole, setSelectedRole] = useState<'seeker' | 'host'>('seeker');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [phone, setPhone] = useState('+919876543211'); // Default to Seeker B for quick test
   const [otp, setOtp] = useState('123456');
@@ -34,8 +35,13 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      await login(phone, otp);
-      router.push('/seeker/dashboard');
+      const userAccount = await login(phone, otp, selectedRole);
+      const destinationRole = userAccount?.role_preference || selectedRole;
+      if (destinationRole === 'host') {
+        router.push('/host/dashboard');
+      } else {
+        router.push('/seeker/dashboard');
+      }
     } catch (err: any) {
       setError(err.message || 'Invalid OTP code.');
     } finally {
@@ -43,8 +49,9 @@ export default function LoginPage() {
     }
   };
 
-  const setDemoPersona = (p: string) => {
+  const setDemoPersona = (p: string, role: 'seeker' | 'host') => {
     setPhone(p);
+    setSelectedRole(role);
     setOtp('123456');
     setError(null);
   };
@@ -65,67 +72,99 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Demo Personas Quick Picker (Development mode only) */}
+        {/* Role Selection (Mandatory Before Authentication) */}
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-espresso/80 dark:text-sandstone block">
+            Select Your Intent
+          </label>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setSelectedRole('seeker')}
+              className={`p-3 rounded-card border text-left transition-all flex flex-col justify-between space-y-2 ${
+                selectedRole === 'seeker'
+                  ? 'bg-espresso text-warmLinen border-espresso dark:bg-warmLinen dark:text-espresso dark:border-warmLinen shadow-subtle'
+                  : 'bg-warmLinen/90 dark:bg-[#25201C] border-sandstone/50 dark:border-[#382F2A] text-espresso/80 dark:text-sandstone hover:border-clay'
+              }`}
+            >
+              <div className="flex items-center space-x-1.5">
+                <Search className={`w-4 h-4 ${selectedRole === 'seeker' ? 'text-clay' : 'text-espresso/60 dark:text-sandstone/60'}`} />
+                <span className="text-xs font-bold">Seeking</span>
+              </div>
+              <p className={`text-[11px] leading-snug ${selectedRole === 'seeker' ? 'text-warmLinen/80 dark:text-espresso/80' : 'text-espresso/60 dark:text-sandstone/60'}`}>
+                Looking for a room or flatmate in Delhi NCR
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSelectedRole('host')}
+              className={`p-3 rounded-card border text-left transition-all flex flex-col justify-between space-y-2 ${
+                selectedRole === 'host'
+                  ? 'bg-espresso text-warmLinen border-espresso dark:bg-warmLinen dark:text-espresso dark:border-warmLinen shadow-subtle'
+                  : 'bg-warmLinen/90 dark:bg-[#25201C] border-sandstone/50 dark:border-[#382F2A] text-espresso/80 dark:text-sandstone hover:border-clay'
+              }`}
+            >
+              <div className="flex items-center space-x-1.5">
+                <Home className={`w-4 h-4 ${selectedRole === 'host' ? 'text-clay' : 'text-espresso/60 dark:text-sandstone/60'}`} />
+                <span className="text-xs font-bold">Hosting</span>
+              </div>
+              <p className={`text-[11px] leading-snug ${selectedRole === 'host' ? 'text-warmLinen/80 dark:text-espresso/80' : 'text-espresso/60 dark:text-sandstone/60'}`}>
+                Offering accommodation or finding a flatmate
+              </p>
+            </button>
+          </div>
+        </div>
+
+        {/* Demo Personas Quick Picker (Development mode only - Public Personas Only) */}
         <div className="bg-oat/50 dark:bg-[#1A1613]/70 p-3.5 rounded-card border border-sandstone/50 dark:border-[#332A24] space-y-2">
           <div className="flex items-center space-x-1.5 text-xs font-semibold text-espresso dark:text-warmLinen">
             <Sparkles className="w-3.5 h-3.5 text-clay" />
             <span>Development Quick-Login Personas:</span>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-[11px]">
+          <div className="grid grid-cols-3 gap-2 text-[11px]">
             <button
               type="button"
-              onClick={() => setDemoPersona('+919876543210')}
+              onClick={() => setDemoPersona('+919876543210', 'host')}
               className={`p-2 rounded-btn border text-left transition-all ${
                 phone === '+919876543210'
                   ? 'bg-espresso text-warmLinen border-espresso dark:bg-warmLinen dark:text-espresso dark:border-warmLinen shadow-subtle'
                   : 'bg-warmLinen/90 dark:bg-[#25201C] border-sandstone/50 dark:border-[#382F2A] text-espresso/80 dark:text-sandstone hover:border-clay'
               }`}
             >
-              <strong className="block">Host A (Aarav)</strong>
+              <strong className="block text-[11px]">Host A (Aarav)</strong>
               <div className={`text-[10px] ${phone === '+919876543210' ? 'text-warmLinen/70 dark:text-espresso/70' : 'text-espresso/60 dark:text-sandstone/60'}`}>
-                Saket 2BHK Host
+                Saket Host
               </div>
             </button>
+
             <button
               type="button"
-              onClick={() => setDemoPersona('+919876543211')}
+              onClick={() => setDemoPersona('+919876543211', 'seeker')}
               className={`p-2 rounded-btn border text-left transition-all ${
                 phone === '+919876543211'
                   ? 'bg-espresso text-warmLinen border-espresso dark:bg-warmLinen dark:text-espresso dark:border-warmLinen shadow-subtle'
                   : 'bg-warmLinen/90 dark:bg-[#25201C] border-sandstone/50 dark:border-[#382F2A] text-espresso/80 dark:text-sandstone hover:border-clay'
               }`}
             >
-              <strong className="block">Seeker B (Priya)</strong>
+              <strong className="block text-[11px]">Seeker B (Priya)</strong>
               <div className={`text-[10px] ${phone === '+919876543211' ? 'text-warmLinen/70 dark:text-espresso/70' : 'text-espresso/60 dark:text-sandstone/60'}`}>
-                DU Student Seeker
+                DU Student
               </div>
             </button>
+
             <button
               type="button"
-              onClick={() => setDemoPersona('+919876543212')}
+              onClick={() => setDemoPersona('+919876543212', 'seeker')}
               className={`p-2 rounded-btn border text-left transition-all ${
                 phone === '+919876543212'
                   ? 'bg-espresso text-warmLinen border-espresso dark:bg-warmLinen dark:text-espresso dark:border-warmLinen shadow-subtle'
                   : 'bg-warmLinen/90 dark:bg-[#25201C] border-sandstone/50 dark:border-[#382F2A] text-espresso/80 dark:text-sandstone hover:border-clay'
               }`}
             >
-              <strong className="block">User C (Rohan)</strong>
+              <strong className="block text-[11px]">User C (Rohan)</strong>
               <div className={`text-[10px] ${phone === '+919876543212' ? 'text-warmLinen/70 dark:text-espresso/70' : 'text-espresso/60 dark:text-sandstone/60'}`}>
-                Third-Party User
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setDemoPersona('+919876543299')}
-              className={`p-2 rounded-btn border text-left transition-all ${
-                phone === '+919876543299'
-                  ? 'bg-espresso text-warmLinen border-espresso dark:bg-warmLinen dark:text-espresso dark:border-warmLinen shadow-subtle'
-                  : 'bg-warmLinen/90 dark:bg-[#25201C] border-sandstone/50 dark:border-[#382F2A] text-espresso/80 dark:text-sandstone hover:border-clay'
-              }`}
-            >
-              <strong className="block">Staff (Kavita)</strong>
-              <div className={`text-[10px] ${phone === '+919876543299' ? 'text-warmLinen/70 dark:text-espresso/70' : 'text-espresso/60 dark:text-sandstone/60'}`}>
-                Admin & Moderator
+                Third-Party
               </div>
             </button>
           </div>
@@ -162,7 +201,7 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full py-3 rounded-btn bg-espresso hover:bg-clay text-warmLinen dark:bg-warmLinen dark:text-espresso dark:hover:bg-clay dark:hover:text-warmLinen font-medium text-sm transition-colors shadow-subtle flex items-center justify-center space-x-2 disabled:opacity-50"
             >
-              <span>{loading ? 'Sending OTP...' : 'Send Verification Code'}</span>
+              <span>{loading ? 'Sending OTP...' : `Continue as ${selectedRole === 'seeker' ? 'Seeker' : 'Host'}`}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

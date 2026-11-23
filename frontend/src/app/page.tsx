@@ -1,13 +1,11 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { useAuth } from '@/context/AuthContext';
 import { ShieldCheck, Video, MapPin, Users, ArrowRight, CheckCircle2, Lock, Eye, Compass, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export default function HomePage() {
-  const { t } = useAuth();
 
   const localities = [
     { name: "Saket", desc: "Select CITYWALK & Yellow Line Metro" },
@@ -145,3 +143,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+

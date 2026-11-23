@@ -197,7 +197,7 @@ function SearchContent() {
                   <div className="h-48 bg-oat/60 dark:bg-[#1A1613] relative flex items-center justify-center overflow-hidden">
                     {item.cover_image_url ? (
                       <img
-                        src={item.cover_image_url}
+                        src={item.cover_image_url.startsWith("http") ? item.cover_image_url : `http://localhost:8000${item.cover_image_url}`}
                         alt={item.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />

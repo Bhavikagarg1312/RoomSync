@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ import {
 
 export default function Navigation() {
   const pathname = usePathname();
-  const { user, activeRole, switchRole, theme, toggleTheme, lang, toggleLang, t } = useAuth();
+  const { user, activeRole, theme, toggleTheme } = useAuth();
 
   const isAuthPage = pathname.startsWith('/auth');
 
@@ -33,7 +33,7 @@ export default function Navigation() {
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           {/* Logo & Locality Tag */}
           <div className="flex items-center space-x-3">
-            <Link href="/" className="flex items-center space-x-2.5 group">
+            <Link href={user ? (activeRole === 'host' ? '/host/dashboard' : '/seeker/dashboard') : '/'} className="flex items-center space-x-2.5 group">
               <div className="w-8 h-8 rounded-md bg-espresso dark:bg-warmLinen flex items-center justify-center text-warmLinen dark:text-espresso font-display font-bold text-lg shadow-subtle group-hover:bg-clay dark:group-hover:bg-clay dark:group-hover:text-warmLinen transition-colors">
                 R
               </div>
@@ -42,46 +42,12 @@ export default function Navigation() {
               </span>
             </Link>
             <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-oat/70 text-espresso/80 dark:bg-[#25201C] dark:text-sandstone border border-sandstone/50 dark:border-[#382F2A]">
-              📍 Delhi NCR
+              Delhi NCR
             </span>
           </div>
 
-          {/* Controls: Role Switcher, Language, Theme, User */}
+          {/* Controls: Theme, User */}
           <div className="flex items-center space-x-2 sm:space-x-3">
-            {/* Seeking / Hosting Role Switcher Toggle */}
-            {user && (
-              <div className="flex items-center bg-oat/60 dark:bg-[#25201C] p-0.5 rounded-full border border-sandstone/50 dark:border-[#382F2A] text-xs font-semibold">
-                <button
-                  onClick={() => switchRole('seeker')}
-                  className={`px-3 py-1 rounded-full transition-all flex items-center space-x-1 ${
-                    activeRole === 'seeker'
-                      ? 'bg-espresso text-warmLinen dark:bg-warmLinen dark:text-espresso shadow-subtle'
-                      : 'text-espresso/70 dark:text-sandstone hover:text-espresso dark:hover:text-warmLinen'
-                  }`}
-                >
-                  <span>{t.seeking}</span>
-                </button>
-                <button
-                  onClick={() => switchRole('host')}
-                  className={`px-3 py-1 rounded-full transition-all flex items-center space-x-1 ${
-                    activeRole === 'host'
-                      ? 'bg-espresso text-warmLinen dark:bg-warmLinen dark:text-espresso shadow-subtle'
-                      : 'text-espresso/70 dark:text-sandstone hover:text-espresso dark:hover:text-warmLinen'
-                  }`}
-                >
-                  <span>{t.hosting}</span>
-                </button>
-              </div>
-            )}
-
-            {/* Language Toggle (EN / HI) */}
-            <button
-              onClick={toggleLang}
-              className="px-2.5 py-1.5 rounded-btn text-xs font-bold uppercase tracking-wider text-espresso/80 dark:text-sandstone hover:bg-sandstone/25 dark:hover:bg-[#2A231E] transition border border-transparent hover:border-sandstone/40"
-              title="Toggle English / Hindi"
-            >
-              <span>{lang}</span>
-            </button>
 
             {/* Dark Mode Toggle */}
             <button
@@ -138,7 +104,7 @@ export default function Navigation() {
                   }`}
                 >
                   <Search className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.explore}</span>
+                  <span className="text-[10px] tracking-tight">Explore</span>
                 </Link>
 
                 <Link
@@ -148,7 +114,7 @@ export default function Navigation() {
                   }`}
                 >
                   <FileText className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.applications}</span>
+                  <span className="text-[10px] tracking-tight">Applications</span>
                 </Link>
 
                 <Link
@@ -158,7 +124,7 @@ export default function Navigation() {
                   }`}
                 >
                   <Heart className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.saved}</span>
+                  <span className="text-[10px] tracking-tight">Saved</span>
                 </Link>
 
                 <Link
@@ -168,7 +134,7 @@ export default function Navigation() {
                   }`}
                 >
                   <MessageSquare className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.messages}</span>
+                  <span className="text-[10px] tracking-tight">Messages</span>
                 </Link>
 
                 <Link
@@ -178,7 +144,7 @@ export default function Navigation() {
                   }`}
                 >
                   <UserIcon className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.profile}</span>
+                  <span className="text-[10px] tracking-tight">Profile</span>
                 </Link>
               </>
             ) : (
@@ -190,7 +156,7 @@ export default function Navigation() {
                   }`}
                 >
                   <Home className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.myListings}</span>
+                  <span className="text-[10px] tracking-tight">My Listings</span>
                 </Link>
 
                 <Link
@@ -200,7 +166,7 @@ export default function Navigation() {
                   }`}
                 >
                   <Users className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.applicants}</span>
+                  <span className="text-[10px] tracking-tight">Applicants</span>
                 </Link>
 
                 <Link
@@ -210,7 +176,7 @@ export default function Navigation() {
                   }`}
                 >
                   <PlusCircle className="w-5 h-5 text-clay" />
-                  <span className="text-[10px] font-bold text-clay">{t.addListing}</span>
+                  <span className="text-[10px] font-bold text-clay">Add Listing</span>
                 </Link>
 
                 <Link
@@ -220,7 +186,7 @@ export default function Navigation() {
                   }`}
                 >
                   <MessageSquare className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.messages}</span>
+                  <span className="text-[10px] tracking-tight">Messages</span>
                 </Link>
 
                 <Link
@@ -230,7 +196,7 @@ export default function Navigation() {
                   }`}
                 >
                   <UserIcon className="w-5 h-5" />
-                  <span className="text-[10px] tracking-tight">{t.profile}</span>
+                  <span className="text-[10px] tracking-tight">Profile</span>
                 </Link>
               </>
             )}
@@ -240,3 +206,7 @@ export default function Navigation() {
     </>
   );
 }
+
+
+
+

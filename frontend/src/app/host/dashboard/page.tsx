@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -35,10 +35,10 @@ export default function HostDashboardPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Banner */}
-      <div className="bg-warmLinen text-espresso text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-brand-200">Host Operations • Delhi NCR</span>
+      <div className="bg-[#302820] text-[#F5F0E8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#D9C8B3]">Host Operations â€¢ Delhi NCR</span>
         <h1 className="text-2xl sm:text-3xl font-extrabold">Host Management Portal</h1>
-        <p className="text-xs sm:text-sm text-brand-100 max-w-xl">
+        <p className="text-xs sm:text-sm text-[#D9C8B3] max-w-xl">
           Manage your verified spaces, respond to prospective flatmate applicants, and complete fresh video challenges.
         </p>
         <div className="pt-2">

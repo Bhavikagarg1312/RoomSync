@@ -49,9 +49,9 @@ class AuthService:
         return True, "Demo verification — mock OTP 123456 sent successfully.", True
 
     @staticmethod
-    async def verify_otp(phone: str, code: str, db: AsyncSession) -> Tuple[User, str, bool]:
+    async def verify_otp(phone: str, code: str, db: AsyncSession, role: Optional[str] = None) -> Tuple[User, str, bool]:
         """
-        Verify the phone OTP, create user if new, and return (User, JWT_Token, is_new_user).
+        Verify the phone OTP, create user if new with selected role, and return (User, JWT_Token, is_new_user).
         """
         clean_phone = phone.strip()
         expected_code = _otp_store.get(clean_phone)
@@ -75,6 +75,8 @@ class AuthService:
         _otp_store.pop(clean_phone, None)
         _otp_attempts.pop(clean_phone, None)
 
+        valid_role = role if role in ["seeker", "host"] else None
+
         # Find or create user
         stmt = select(User).where(User.phone == clean_phone)
         result = await db.execute(stmt)
@@ -83,10 +85,11 @@ class AuthService:
 
         if not user:
             is_new_user = True
+            chosen_role = valid_role or "seeker"
             user = User(
                 phone=clean_phone,
                 phone_verified_at=datetime.utcnow(),
-                role_preference="seeker",
+                role_preference=chosen_role,
                 is_active=True
             )
             db.add(user)
@@ -97,7 +100,7 @@ class AuthService:
                 user_id=user.id,
                 full_name="New RoomSync Member",
                 occupation_type="student",
-                bio="Looking for trusted accommodation in Delhi NCR."
+                bio="Looking for trusted accommodation in Delhi NCR." if chosen_role == "seeker" else "Offering verified accommodation in Delhi NCR."
             )
             db.add(profile)
 
@@ -110,9 +113,8 @@ class AuthService:
             )
             db.add(preferences)
 
-            # Assign seeker and host roles
-            db.add(UserRole(user_id=user.id, role="seeker"))
-            db.add(UserRole(user_id=user.id, role="host"))
+            # Assign primary chosen role
+            db.add(UserRole(user_id=user.id, role=chosen_role))
 
             # Log consent
             db.add(ConsentRecord(
@@ -123,9 +125,24 @@ class AuthService:
             await db.commit()
             await db.refresh(user)
         else:
+            changed = False
             if not user.phone_verified_at:
                 user.phone_verified_at = datetime.utcnow()
+                changed = True
+
+            # If user explicitly selected a role on login, update preference
+            if valid_role and user.role_preference != valid_role:
+                user.role_preference = valid_role
+                changed = True
+                # Ensure the chosen role is present in UserRole table without affecting other roles
+                stmt_r = select(UserRole).where(UserRole.user_id == user.id, UserRole.role == valid_role)
+                res_r = await db.execute(stmt_r)
+                if not res_r.scalars().first():
+                    db.add(UserRole(user_id=user.id, role=valid_role))
+
+            if changed:
                 await db.commit()
+                await db.refresh(user)
 
         # Generate JWT Token
         token = create_access_token({

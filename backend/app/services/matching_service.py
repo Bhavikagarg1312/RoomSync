@@ -8,6 +8,7 @@ from app.models.listing import Property
 from app.models.application import Application, Match
 from app.models.chat import Conversation, Message
 from app.models.user import User
+from app.services.moderation_service import ModerationService
 
 class MatchingService:
     @staticmethod
@@ -46,7 +47,14 @@ class MatchingService:
                 detail="This listing is not currently active and cannot receive new applications."
             )
 
-        # Invariant 3: Prevent duplicate active applications
+        # Invariant 3: Blocked relationship cannot apply
+        if await ModerationService.is_blocked(seeker_id, prop.host_id, db):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cannot apply to this listing: communication between seeker and host is blocked."
+            )
+
+        # Invariant 4: Prevent duplicate active applications
         stmt_dup = select(Application).where(
             Application.property_id == property_id,
             Application.seeker_id == seeker_id,
@@ -99,6 +107,13 @@ class MatchingService:
         if app.host_id != host_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the listing host can decide on this application.")
 
+        # Blocked relationship cannot advance application
+        if await ModerationService.is_blocked(app.seeker_id, app.host_id, db):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cannot process application: communication between seeker and host is blocked."
+            )
+
         if app.status != "pending_host_review":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, 
@@ -148,6 +163,13 @@ class MatchingService:
 
         if app.seeker_id != seeker_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the applicant seeker can confirm this application.")
+
+        # Blocked relationship cannot advance application or match
+        if await ModerationService.is_blocked(app.seeker_id, app.host_id, db):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cannot confirm application: communication between seeker and host is blocked."
+            )
 
         if app.status != "host_accepted":
             raise HTTPException(

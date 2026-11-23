@@ -13,6 +13,7 @@ class OTPResponse(BaseModel):
 class OTPVerifyRequest(BaseModel):
     phone: str = Field(..., description="Phone number")
     otp_code: str = Field(..., description="6-digit OTP code")
+    role: Optional[str] = Field(None, description="Selected role: 'seeker' or 'host'")
 
 class TokenResponse(BaseModel):
     access_token: str

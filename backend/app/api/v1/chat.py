@@ -80,6 +80,59 @@ async def list_conversations(
         )
     return output
 
+@router.get("/{id}", response_model=ConversationResponse)
+async def get_conversation(
+    id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Retrieve metadata for a single conversation (participants, other_user_id, is_active, etc.).
+    Required by the chat page to know who the other participant is before performing actions like Block.
+    """
+    stmt = (
+        select(Conversation)
+        .where(Conversation.id == id)
+        .options(
+            selectinload(Conversation.match).selectinload(Match.property),
+            selectinload(Conversation.messages)
+        )
+    )
+    res = await db.execute(stmt)
+    conv = res.scalars().first()
+    if not conv:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found.")
+
+    if current_user.id not in [conv.participant_one_id, conv.participant_two_id]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this conversation.")
+
+    other_user_id = conv.participant_two_id if conv.participant_one_id == current_user.id else conv.participant_one_id
+
+    stmt_user = select(User).where(User.id == other_user_id).options(selectinload(User.profile))
+    res_user = await db.execute(stmt_user)
+    other_user = res_user.scalars().first()
+
+    last_msg = conv.messages[-1].content if conv.messages else "Match confirmed! Say hello."
+    last_msg_at = conv.messages[-1].created_at.isoformat() if conv.messages else conv.created_at.isoformat()
+
+    exact_address = None
+    if conv.match and conv.match.exact_address_shared:
+        exact_address = conv.match.property.exact_address
+
+    return ConversationResponse(
+        id=conv.id,
+        match_id=conv.match_id,
+        other_user_id=other_user_id,
+        other_user_name=other_user.profile.full_name if other_user and other_user.profile else "RoomSync Member",
+        other_user_avatar=other_user.profile.avatar_url if other_user and other_user.profile else None,
+        exact_address=exact_address,
+        property_title=conv.match.property.title if conv.match and conv.match.property else "Delhi NCR Property",
+        is_active=conv.is_active,
+        last_message=last_msg,
+        last_message_at=last_msg_at,
+        created_at=conv.created_at.isoformat()
+    )
+
 @router.get("/{id}/messages", response_model=List[MessageResponse])
 async def get_messages(
     id: str,
@@ -203,6 +256,19 @@ async def share_exact_address(
     if current_user.id != conv.match.host_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the host can share the exact address.")
 
+    if not conv.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot share address: conversation is closed."
+        )
+
+    other_user_id = conv.participant_two_id if conv.participant_one_id == current_user.id else conv.participant_one_id
+    if await ModerationService.is_blocked(current_user.id, other_user_id, db):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot share address: a block exists between participants."
+        )
+
     conv.match.exact_address_shared = True
     conv.match.address_shared_at = datetime.utcnow()
 
@@ -240,6 +306,19 @@ async def share_phone_number(
 
     if current_user.id not in [conv.participant_one_id, conv.participant_two_id]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
+
+    if not conv.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot share phone number: conversation is closed."
+        )
+
+    other_user_id = conv.participant_two_id if conv.participant_one_id == current_user.id else conv.participant_one_id
+    if await ModerationService.is_blocked(current_user.id, other_user_id, db):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot share phone number: a block exists between participants."
+        )
 
     phone_msg = Message(
         conversation_id=conv.id,

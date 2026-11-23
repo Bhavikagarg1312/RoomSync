@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.api.deps import get_current_user
-from app.schemas.admin import BlockCreateRequest, ReportCreateRequest, AppealCreateRequest
+from app.schemas.admin import BlockCreateRequest, UnblockRequest, BlockedUserResponse, ReportCreateRequest, AppealCreateRequest
 from app.models.safety import Block, Report, Appeal, SavedListing
 from app.models.listing import Property
 from app.models.user import User
@@ -34,6 +34,77 @@ async def block_user(
         "success": True,
         "message": "User has been blocked. Active conversations are now closed."
     }
+
+@router.post("/unblock")
+async def unblock_user(
+    payload: UnblockRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Unblock a user.
+    Strict Invariant: Only the user who created the block can unblock that user,
+    unless an authorized admin/moderator action applies.
+    """
+    await ModerationService.unblock_user(
+        actor_id=current_user.id,
+        blocked_user_id=payload.blocked_user_id,
+        db=db,
+        blocker_id=payload.blocker_id
+    )
+    return {
+        "success": True,
+        "message": "User has been successfully unblocked."
+    }
+
+@router.delete("/block/{blocked_user_id}")
+async def unblock_user_delete(
+    blocked_user_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    DELETE endpoint alias to unblock a user.
+    """
+    await ModerationService.unblock_user(
+        actor_id=current_user.id,
+        blocked_user_id=blocked_user_id,
+        db=db
+    )
+    return {
+        "success": True,
+        "message": "User has been successfully unblocked."
+    }
+
+@router.get("/blocked", response_model=List[BlockedUserResponse])
+async def list_blocked_users(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """List all users blocked by the authenticated user."""
+    stmt = (
+        select(Block)
+        .where(Block.blocker_id == current_user.id)
+        .order_by(Block.created_at.desc())
+    )
+    res = await db.execute(stmt)
+    blocks = res.scalars().all()
+
+    output = []
+    for b in blocks:
+        stmt_u = select(User).where(User.id == b.blocked_user_id).options(selectinload(User.profile))
+        res_u = await db.execute(stmt_u)
+        target_u = res_u.scalars().first()
+        output.append(
+            BlockedUserResponse(
+                id=b.id,
+                blocked_user_id=b.blocked_user_id,
+                blocked_user_name=target_u.profile.full_name if target_u and target_u.profile else "RoomSync Member",
+                reason=b.reason,
+                created_at=b.created_at.isoformat()
+            )
+        )
+    return output
 
 @router.post("/report")
 async def report_entity(

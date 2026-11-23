@@ -154,7 +154,7 @@ export default function ListingDetailPage() {
           <div className="rounded-card border border-sandstone/60 dark:border-[#382F2A] overflow-hidden bg-oat/50 dark:bg-[#1A1613] aspect-video relative flex items-center justify-center shadow-subtle">
             {listing.media && listing.media.length > 0 ? (
               <img
-                src={listing.media[0].url}
+                src={listing.media[0].url.startsWith("http") ? listing.media[0].url : `http://localhost:8000${listing.media[0].url}`}
                 alt={listing.title}
                 className="w-full h-full object-cover"
               />
